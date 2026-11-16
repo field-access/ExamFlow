@@ -1,80 +1,89 @@
-/* Theme colors live here; components share these quiet surface and accent tokens. */
+/* High-Contrast, Professional Palette - Deep depth and modern gradients */
 body {
-  --bg: #f4f6f6;
+  --bg: #fdfdfd;
   --surface: #ffffff;
-  --surface2: #edf1f1;
-  --text: #293337;
-  --muted: #687579;
-  --line: #dce4e4;
-  --primary: #3f6f75;
-  --primary2: #50777b;
-  --theme-tint: #ccd7d9;
+  --surface2: #f4f6f9;
+  --text: #0a0f1d;
+  --muted: #5e6c84;
+  --line: #e1e6ef;
+  --primary: #4338ca;
+  --primary2: #6366f1;
+  --theme-tint: #eef2ff;
   --on-primary: #ffffff;
-  --good: #476e55;
-  --warn: #966d30;
-  --bad: #aa554a;
-  --shadow: 0 14px 36px rgba(30, 49, 51, .065);
-  --ux-shadow-sm: 0 4px 16px rgba(30, 49, 51, .04);
-  --ux-shadow-md: 0 10px 28px rgba(30, 49, 51, .075);
+  --good: #10b981;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.08);
+  --ux-shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.04);
+  --ux-shadow-md: 0 20px 40px -8px rgba(0, 0, 0, 0.1);
 }
+
+body.dark {
+  --bg: #030712;
+  --surface: #0f172a;
+  --surface2: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --line: #2d3748;
+  --primary: #818cf8;
+  --primary2: #a5b4fc;
+  --theme-tint: #111827;
+  --on-primary: #ffffff;
+  --good: #34d399;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.5);
+  --ux-shadow-sm: 0 4px 12px -2px rgba(0, 0, 0, 0.3);
+  --ux-shadow-md: 0 24px 50px -12px rgba(0, 0, 0, 0.6);
+}
+
 body:not(.dark).scheme-ocean {
-  --bg: #edf3f3; --surface: #fcfefe; --surface2: #e7eeee;
-  --text: #293939; --muted: #657a79; --line: #d4e1e0;
-  --primary: #416f73; --primary2: #567c7c; --theme-tint: #adc9c9;
+  --bg: #f0f7ff; --surface: #ffffff; --surface2: #e0f2fe;
+  --text: #0c4a6e; --muted: #64748b; --line: #bae6fd;
+  --primary: #0284c7; --primary2: #38bdf8; --theme-tint: #e0f2fe;
 }
 body:not(.dark).scheme-forest {
-  --bg: #f0f3ef; --surface: #fdfefd; --surface2: #e9eee7;
-  --text: #303a32; --muted: #6a786c; --line: #d9e2d7;
-  --primary: #536f5e; --primary2: #6a8071; --theme-tint: #bbcbb8;
+  --bg: #f0fdf4; --surface: #ffffff; --surface2: #dcfce7;
+  --text: #064e3b; --muted: #64748b; --line: #bbf7d0;
+  --primary: #059669; --primary2: #10b981; --theme-tint: #dcfce7;
 }
 body:not(.dark).scheme-sunset {
-  --bg: #f7f1ee; --surface: #fffdfc; --surface2: #f1e9e5;
-  --text: #3d3330; --muted: #81736d; --line: #e7dcd6;
-  --primary: #896858; --primary2: #9b7b6a; --theme-tint: #d9bfb5;
+  --bg: #fffaf0; --surface: #ffffff; --surface2: #ffedd5;
+  --text: #7c2d12; --muted: #64748b; --line: #fed7aa;
+  --primary: #ea580c; --primary2: #f97316; --theme-tint: #ffedd5;
 }
 body:not(.dark).scheme-slate {
-  --bg: #eef1f4; --surface: #fcfdfe; --surface2: #e7ecf0;
-  --text: #30383e; --muted: #6b7782; --line: #d8e0e6;
-  --primary: #586c7b; --primary2: #70818e; --theme-tint: #bac4cf;
+  --bg: #f9fafb; --surface: #ffffff; --surface2: #f3f4f6;
+  --text: #111827; --muted: #6b7280; --line: #e5e7eb;
+  --primary: #374151; --primary2: #4b5563; --theme-tint: #f3f4f6;
 }
-body.dark {
-  --bg: #1b1e1e;
-  --surface: #262a29;
-  --surface2: #303635;
-  --text: #e8eeeb;
-  --muted: #acb8b3;
-  --line: #414b47;
-  --primary: #a4c4c3;
-  --primary2: #92b4b3;
-  --theme-tint: #3a4545;
-  --on-primary: #1b2827;
-  --good: #9db7a1;
-  --warn: #c8ad7c;
-  --bad: #d29b91;
-  --shadow: 0 14px 36px rgba(0, 0, 0, .2);
-  --ux-shadow-sm: 0 4px 16px rgba(0, 0, 0, .16);
-  --ux-shadow-md: 0 10px 28px rgba(0, 0, 0, .24);
+body:not(.dark).scheme-cyber {
+  --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
+  --text: #1e1b4b; --muted: #64748b; --line: #e2e8f0;
+  --primary: #6366f1; --primary2: #a855f7; --theme-tint: #eef2ff;
 }
+
 body.dark.scheme-ocean {
-  --bg: #191e1e; --surface: #252b2a; --surface2: #303938;
-  --text: #e5eeec; --muted: #a7bcb7; --line: #3e504b;
-  --primary: #a1c9c5; --primary2: #8ab4b0; --theme-tint: #354a49;
+  --bg: #020617; --surface: rgba(12, 74, 110, 0.1); --surface2: rgba(12, 74, 110, 0.2);
+  --line: rgba(12, 74, 110, 0.3); --primary: #38bdf8; --primary2: #7dd3fc;
 }
 body.dark.scheme-forest {
-  --bg: #1b1e1b; --surface: #282d27; --surface2: #333b31;
-  --text: #e8eee4; --muted: #b0bcaa; --line: #444f40;
-  --primary: #b0c6ad; --primary2: #98b295; --theme-tint: #3c493c;
+  --bg: #020617; --surface: rgba(6, 78, 59, 0.1); --surface2: rgba(6, 78, 59, 0.2);
+  --line: rgba(6, 78, 59, 0.3); --primary: #10b981; --primary2: #34d399;
 }
 body.dark.scheme-sunset {
-  --bg: #211d1c; --surface: #2d2825; --surface2: #3a322d;
-  --text: #f0e8e2; --muted: #c1b2a8; --line: #51453c;
-  --primary: #d0b2a0; --primary2: #bb9c89; --theme-tint: #514039;
+  --bg: #0c0a09; --surface: rgba(67, 20, 7, 0.1); --surface2: rgba(67, 20, 7, 0.2);
+  --line: rgba(67, 20, 7, 0.3); --primary: #f97316; --primary2: #fb923c;
 }
 body.dark.scheme-slate {
-  --bg: #1d1f21; --surface: #292c2f; --surface2: #34393c;
-  --text: #e9edef; --muted: #b0b9bf; --line: #454e54;
-  --primary: #b5c3cc; --primary2: #9eafb9; --theme-tint: #3e454c;
+  --bg: #030712; --surface: #111827; --surface2: #1f2937;
+  --line: #374151; --primary: #9ca3af; --primary2: #d1d5db;
 }
+body.dark.scheme-cyber {
+  --bg: #020617; --surface: rgba(30, 27, 75, 0.2); --surface2: rgba(30, 27, 75, 0.3);
+  --line: #4338ca; --primary: #818cf8; --primary2: #c084fc;
+}
+
 body, body:not(.dark), body.dark, body:not(.dark)[class*="scheme-"], body.dark[class*="scheme-"] {
   --accent: var(--primary);
   --accent2: var(--primary2);
@@ -89,63 +98,99 @@ body, body:not(.dark), body.dark, body:not(.dark)[class*="scheme-"], body.dark[c
   --red: var(--bad);
   --primary-soft: color-mix(in srgb, var(--primary) 9%, var(--surface));
 }
+
 body:not(.dark), body:not(.dark)[class*="scheme-"] {
   color-scheme: light;
   background:
-    radial-gradient(ellipse at 5% 0%, color-mix(in srgb, var(--theme-tint) 28%, transparent), transparent 55%),
-    radial-gradient(ellipse at 95% 100%, color-mix(in srgb, var(--theme-tint) 14%, transparent), transparent 58%),
-    linear-gradient(155deg, var(--bg), color-mix(in srgb, var(--bg) 82%, var(--surface)) 62%, var(--bg));
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 40%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--primary2) 5%, transparent), transparent 40%),
+    var(--bg);
 }
 body.dark, body.dark[class*="scheme-"] {
   color-scheme: dark;
   background:
-    radial-gradient(ellipse at 5% 0%, color-mix(in srgb, var(--theme-tint) 32%, transparent), transparent 58%),
-    linear-gradient(155deg, var(--bg), color-mix(in srgb, var(--bg) 93%, var(--surface)) 62%, var(--bg));
-}
-body::before, body::after { content: none; }
-body::selection, body *::selection {
-  background-color: var(--primary);
-  color: var(--on-primary);
-  text-shadow: none;
-}
-body header, body:not(.dark) header, body.dark header {
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  border-bottom-color: var(--line);
-  box-shadow: var(--ux-shadow-sm);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-body.dark .card {
-  background: var(--surface);
-  border-color: var(--line);
-}
-.logo, .bar i, .goalbar i, .result-progress i {
-  background: linear-gradient(135deg, var(--primary), var(--primary2));
-  box-shadow: none;
-}
-body .btn.primary, body.dark .btn.primary, body.dark .header-right .btn.primary, body.dark #nextBtn {
-  background: linear-gradient(135deg, var(--primary), var(--primary2)) !important;
-  color: var(--on-primary) !important;
-  border-color: var(--primary);
-  box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 12%, transparent);
-}
-body.dark .logo { color: var(--on-primary); }
-body .btn:not(.primary) { background: var(--surface); color: var(--text); border-color: var(--line); }
-body .btn:not(.primary):hover { background: var(--surface2); }
-.option { box-shadow: 0 2px 8px rgba(30, 28, 24, .025); }
-.dashboard-countdown, .deadline-card {
-  background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 5%, var(--surface)), var(--surface));
-  border-color: var(--line);
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 40%),
+    radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--primary2) 10%, transparent), transparent 40%),
+    var(--bg);
 }
 
-/* Keep both body copy and secondary labels readable across every backdrop. */
-body:not(.dark),body:not(.dark)[class*="scheme-"] {
-  --text:#1d2b2f;
-  --muted:#506168;
-  --ink:var(--text);
+body header {
+  background: rgba(var(--bg), 0.8) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--line);
+  box-shadow: var(--ux-shadow-sm);
 }
-body.dark,body.dark[class*="scheme-"] {
-  --text:#f2f6f3;
-  --muted:#c0ccc6;
-  --ink:var(--text);
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--ux-shadow-md);
+  border-color: color-mix(in srgb, var(--primary) 20%, var(--line));
+}
+
+.btn.primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary2)) !important;
+  color: var(--on-primary) !important;
+  border: none;
+  box-shadow: 0 4px 14px 0 color-mix(in srgb, var(--primary) 30%, transparent);
+  border-radius: 12px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  filter: brightness(1.1);
+}
+
+.btn.primary:active {
+  transform: translateY(0);
+}
+
+.btn:not(.primary) {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.btn:not(.primary):hover {
+  background: var(--surface2);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.logo {
+  background: linear-gradient(135deg, var(--primary), var(--primary2));
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.ui-icon {
+  color: var(--primary);
+  width: 1.2em;
+  height: 1.2em;
+}
+
+body.dark .ui-icon {
+  color: var(--primary);
+}
+
+.timer {
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--bad) 20%, var(--line));
+  color: var(--bad);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: 800;
 }

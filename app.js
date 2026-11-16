@@ -300,7 +300,7 @@ function applySettings(){
  document.body.classList.remove(...textSizes.map(x=>`question-text-${x}`));
  document.body.classList.add(`question-text-${textSize}`);
  const textSizeSelect=document.getElementById("questionTextSizeSelect");if(textSizeSelect)textSizeSelect.value=textSize;
- const schemes=["classic","ocean","forest","sunset","slate"];
+ const schemes=["classic","ocean","forest","sunset","slate","cyber"];
  document.body.classList.remove(...schemes.map(x=>`scheme-${x}`));
  const scheme=schemes.includes(settings.colorScheme)?settings.colorScheme:"classic";
  settings.colorScheme=scheme;
@@ -338,7 +338,7 @@ function applySettings(){
  mode=settings.defaultMode;updateModeUI()
 }
 function setTheme(x){settings.theme=x;put(K.settings,settings);applySettings()}
-function setColorScheme(value){if(!["classic","ocean","forest","sunset","slate"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
+function setColorScheme(value){if(!["classic","ocean","forest","sunset","slate","cyber"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
 function setSoundEnabled(enabled){settings.soundEnabled=!!enabled;put(K.settings,settings);applySettings();toast(enabled?"Interface sounds on":"Interface sounds muted")}
 function setDefaultMode(x){settings.defaultMode=x;put(K.settings,settings);setMode(x)}
 function updateTheme(){document.getElementById("lightBtn").classList.toggle("active",settings.theme==="light");document.getElementById("darkBtn").classList.toggle("active",settings.theme==="dark")}
