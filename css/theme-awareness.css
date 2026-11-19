@@ -1,0 +1,138 @@
+/* Final theme layer: legacy cards, chips and buttons with baked-in light colors
+   are remapped to the active palette so light, dark and named schemes all work. */
+
+/* Surfaces */
+header{background:color-mix(in srgb,var(--bg) 88%,transparent)!important}
+.home-stage .json-home{background:var(--surface)!important;border-color:var(--line)!important}
+#explanation{background:var(--surface2)!important}
+.cbq-original,.cbq-explanation{background:var(--surface2)!important}
+.advice-mark{background:var(--primary-soft)!important;color:var(--primary)!important}
+.toast:not(.study-suggestions){color:var(--text)!important;background-color:var(--bg)!important;background-image:linear-gradient(var(--surface),var(--surface))!important}
+
+/* Buttons and active controls */
+.btn.primary,.selected .letter,.filter-btn.active,.preset-btn.active,
+#options.answer-revealed .option.correct .letter{color:var(--on-primary)!important}
+.btn:hover,.option:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line))!important}
+.modebtn.active{
+  background:var(--primary-soft)!important;
+  border-color:color-mix(in srgb,var(--primary) 32%,var(--line))!important;
+  color:var(--primary)!important
+}
+.copy-question-btn{border-color:color-mix(in srgb,var(--primary) 32%,var(--line))!important}
+.copy-question-btn:hover{background:var(--primary-soft)!important}
+.filelabel{background:var(--surface2)}
+.option.selected{background:var(--primary-soft)!important;border-color:var(--primary)!important}
+
+/* Status chips and progress buttons */
+.timer{
+  background:color-mix(in srgb,var(--bad) 10%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--bad) 30%,var(--line))!important
+}
+.session-delete:hover{background:color-mix(in srgb,var(--bad) 12%,var(--surface))!important}
+.qbtn.answered,.progress-q.answered{
+  background:color-mix(in srgb,var(--good) 14%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--good) 35%,var(--line))!important;
+  color:var(--good)!important
+}
+.qbtn.review{
+  background:color-mix(in srgb,var(--warn) 16%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--warn) 38%,var(--line))!important;
+  color:var(--warn)!important
+}
+.result-status{
+  background:color-mix(in srgb,var(--bad) 12%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--bad) 30%,var(--line))!important;
+  color:var(--bad)!important
+}
+.result-status.good{
+  background:color-mix(in srgb,var(--good) 12%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--good) 30%,var(--line))!important;
+  color:var(--good)!important
+}
+.cbq-option.correct,.match-row.match-correct .match-select,.match-correct .match-trigger{
+  background:color-mix(in srgb,var(--good) 12%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--good) 35%,var(--line))!important
+}
+.cbq-option.wrong,.match-row.match-wrong .match-select,.match-wrong .match-trigger{
+  background:color-mix(in srgb,var(--bad) 10%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--bad) 32%,var(--line))!important
+}
+.cbq-feedback.good{color:var(--good)!important}
+.cbq-feedback.bad{color:var(--bad)!important}
+
+/* Result summary cards */
+.result-stat-icon{background:var(--primary-soft)!important;color:var(--primary)!important}
+.result-stat.correct .result-stat-icon{background:color-mix(in srgb,var(--good) 14%,var(--surface))!important;color:var(--good)!important}
+.result-stat.wrong .result-stat-icon{background:color-mix(in srgb,var(--bad) 12%,var(--surface))!important;color:var(--bad)!important}
+.result-stat.skip .result-stat-icon{background:var(--surface2)!important;color:var(--muted)!important}
+.result-stat.correct b{color:var(--good)!important}
+.result-stat.wrong b{color:var(--bad)!important}
+.result-qno{background:var(--surface2)!important;color:var(--muted)!important}
+.result-question.correct .result-qno{background:color-mix(in srgb,var(--good) 16%,var(--surface))!important;color:var(--good)!important}
+.result-question.wrong .result-qno{background:color-mix(in srgb,var(--bad) 14%,var(--surface))!important;color:var(--bad)!important}
+.result-qmeta,.result-score span,.result-time,.review-title span{color:var(--muted)!important}
+
+/* Home metric and countdown accents */
+.metric-tests .metric-icon{background:color-mix(in srgb,var(--good) 14%,var(--surface))!important;color:var(--good)!important}
+.metric-average .metric-icon,.deadline-icon,.cbq-flow i{color:var(--primary)!important}
+.metric-questions .metric-icon{color:var(--primary2)!important}
+.final-countdown.safe{color:var(--primary)!important}
+.final-countdown.soon{color:var(--warn)!important}
+.final-countdown.urgent{color:var(--bad)!important}
+
+/* ===== Dark mode: give each scheme its own accent and control colors ===== */
+body.dark{
+  --accent3:#7ee0d2;
+  --control-info:#82b4ee;
+  --control-study:#b9a2ef;
+  --control-plan:#74d3a7;
+  --control-warm:#eec078;
+  --control-danger:#ef9090;
+}
+body.dark.scheme-ocean{
+  --accent3:#7aa7ff;
+  --control-info:#6fc3e8; --control-study:#b39ae8; --control-plan:#6bd6ad;
+  --control-warm:#f3c277; --control-danger:#f28b8b;
+}
+body.dark.scheme-forest{
+  --accent3:#d8c46b;
+  --control-info:#86b8d8; --control-study:#c9a3d9; --control-plan:#7fd6a6;
+  --control-warm:#e9b977; --control-danger:#e88f86;
+}
+body.dark.scheme-sunset{
+  --accent3:#ffcf70;
+  --control-info:#8fc2e0; --control-study:#c4a6e8; --control-plan:#82cf9f;
+  --control-warm:#ffc27a; --control-danger:#ff8e8e;
+}
+body.dark.scheme-cyber{
+  --accent3:#6ee7f0;
+  --control-info:#7dc9f5; --control-study:#c89bf5; --control-plan:#6ed9b8;
+  --control-warm:#f2bd74; --control-danger:#f48fa8;
+}
+
+/* Three-stop primary buttons and tinted secondary buttons per scheme. */
+body.dark .btn.primary,
+body.dark :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) .btn.primary{
+  background:linear-gradient(135deg,var(--primary) 0%,var(--accent3) 52%,var(--primary2) 100%)!important;
+  box-shadow:0 3px 8px color-mix(in srgb,var(--primary) 14%,transparent)!important;
+}
+body.dark .btn.primary:hover,
+body.dark :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) .btn.primary:hover{
+  box-shadow:0 4px 10px color-mix(in srgb,var(--primary) 18%,transparent)!important;
+}
+body.dark .btn:not(.primary){
+  background:linear-gradient(145deg,color-mix(in srgb,var(--accent3) 7%,var(--surface)),var(--surface));
+  border-color:color-mix(in srgb,var(--primary) 28%,var(--line));
+  box-shadow:0 1px 2px color-mix(in srgb,var(--primary) 8%,transparent)!important;
+}
+body.dark .modebtn.active,
+body.dark #examView .exam-mode-switch .modebtn.active{
+  background:color-mix(in srgb,var(--accent3) 16%,var(--surface))!important;
+  border-color:color-mix(in srgb,var(--accent3) 45%,var(--line))!important;
+  box-shadow:0 0 6px color-mix(in srgb,var(--primary) 6%,transparent)!important;
+}
+/* A faint accent sheen keeps dark cards from reading as one flat surface.
+   The gradient is transparent, so cards remain fully opaque. */
+body.dark .card{
+  background-image:linear-gradient(135deg,color-mix(in srgb,var(--accent3) 5%,transparent),transparent 55%);
+}

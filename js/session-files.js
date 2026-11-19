@@ -13,7 +13,7 @@ function downloadSavedQuiz(kind,sourceId){
   const name=q.section||'General';let section=sections.at(-1);
   if(!section||section.name!==name){section={name,questions:[]};sections.push(section)}
   const question={type:q.type||'mcq',question:q.text||q.question||'',answer:q.type==='true_false'?q.answer==='A'||q.answer===true||String(q.answer).toLowerCase()==='true':q.answer};
-  for(const field of ['options','acceptedAnswers','pairs','image','hint','explanation','marks','negativeMarks'])if(q[field]!==undefined)question[field]=q[field];
+  for(const field of ['options','acceptedAnswers','pairs','image','hint','explanation','note','marks','negativeMarks'])if(q[field]!==undefined)question[field]=q[field];
   section.questions.push(question);
  }
  const filename=String(source.name||'quiz').replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').slice(0,90)+'-quiz.json';

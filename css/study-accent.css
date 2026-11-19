@@ -1,57 +1,28 @@
-/* Core study cards retain their reference palette independently of the page theme. */
+/* Study cards keep their subtle elevation, but all colors follow the active
+   theme (light, dark and the named color schemes) instead of a fixed palette. */
 body {
-  --study-teal:#3f6f75;
-  --study-teal-end:#50777b;
-  --study-teal-ink:#3f6f75;
-  --study-surface:#fcfbf8;
-  --study-surface2:#f5f4ef;
-  --study-text:#1d2e33;
-  --study-muted:#506164;
-  --study-line:#ddd8cd;
+  --study-surface:var(--surface);
+  --study-surface2:var(--surface2);
+  --study-text:var(--text);
+  --study-muted:var(--muted);
+  --study-line:var(--line);
+  --study-accent:var(--primary);
 }
-body.dark {
-  --study-teal-ink:#9dc8cc;
-  --study-surface:#252827;
-  --study-surface2:#303533;
-  --study-text:#f2f6f3;
-  --study-muted:#c0ccc6;
-  --study-line:#46514c;
-}
-:is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) {
-  --surface:var(--study-surface);
-  --surface2:var(--study-surface2);
-  --text:var(--study-text);
-  --muted:var(--study-muted);
-  --line:var(--study-line);
-  --paper:var(--study-surface);
-  --paper2:var(--study-surface2);
-  --cream:var(--study-surface2);
-  --ink:var(--study-text);
-  --primary:var(--study-teal-ink);
-  --primary2:var(--study-teal-ink);
-  --accent:var(--study-teal-ink);
-  --accent2:var(--study-teal-ink);
-  --ux-primary:var(--study-teal-ink);
-  --ux-primary-2:var(--study-teal-ink);
-  --primary-soft:color-mix(in srgb,var(--study-teal-ink) 9%,var(--surface));
+body :is(.json-home,.study-session-card,#examView .question,#flashcardsView .fc-panel,#flashcardsView .fc-deck,#flashcardsView .fc-face,#cbqPreviewDialog .fc-face) {
+  border-color:color-mix(in srgb,var(--primary) 26%,var(--line))!important;
+  box-shadow:0 5px 22px color-mix(in srgb,var(--primary) 10%,transparent),0 0 30px color-mix(in srgb,var(--primary) 6%,transparent)!important;
 }
 body :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) .btn.primary {
-  background:linear-gradient(135deg,var(--study-teal),var(--study-teal-end))!important;
-  border-color:var(--study-teal)!important;
-  color:#fff!important;
-  box-shadow:0 4px 12px color-mix(in srgb,var(--study-teal) 18%,transparent),0 0 22px color-mix(in srgb,var(--study-teal) 12%,transparent);
+  background:linear-gradient(135deg,var(--primary),var(--primary2))!important;
+  border-color:var(--primary)!important;
+  color:var(--on-primary)!important;
+  box-shadow:0 4px 14px color-mix(in srgb,var(--primary) 30%,transparent);
 }
 body :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) .btn.primary .ui-icon { color:inherit!important; }
-body :is(.json-home,.study-session-card,#examView .question,#flashcardsView .fc-panel,#flashcardsView .fc-deck,#flashcardsView .fc-face,#cbqPreviewDialog .fc-face) {
-  background:var(--study-surface)!important;
-  color:var(--study-text)!important;
-  border-color:color-mix(in srgb,var(--study-teal-ink) 26%,var(--study-line))!important;
-  box-shadow:0 5px 22px color-mix(in srgb,var(--study-teal-ink) 10%,transparent),0 0 30px color-mix(in srgb,var(--study-teal-ink) 6%,transparent)!important;
-}
-body :is(.json-home,#importer,#flashcardsView) textarea { background:var(--study-surface2)!important; border-color:var(--study-line)!important; color:var(--study-text)!important; }
-body .home-continue-panel { background:var(--study-surface)!important; color:var(--study-text); }
-body.exam-active #examView .question { background:var(--study-surface)!important; border-color:color-mix(in srgb,var(--study-teal-ink) 26%,var(--study-line))!important; }
+body :is(.json-home,#importer,#flashcardsView) textarea { background:var(--surface2)!important; border-color:var(--line)!important; color:var(--text)!important; }
+body .home-continue-panel { background:var(--surface)!important; color:var(--text); }
+body.exam-active #examView .question { background:var(--surface)!important; border-color:color-mix(in srgb,var(--primary) 26%,var(--line))!important; }
 body :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) ::selection {
-  background:var(--study-teal);
-  color:#fff;
+  background:var(--primary);
+  color:var(--on-primary);
 }

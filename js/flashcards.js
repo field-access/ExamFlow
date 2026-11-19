@@ -151,7 +151,8 @@
       '<div id="fcBackPanel" class="fc-face fc-face-back" aria-hidden="' + !s.revealed + '"' + (!s.revealed ? ' inert' : '') + '><div class="fc-card-label">Answer · ' + (s.cursor + 1) + ' / ' + s.queue.length + '</div><div id="fcBack" class="fc-back-content"></div></div></div></div>' +
       '<div class="fc-flip-actions"><button class="btn' + (!s.revealed ? ' primary' : '') + '" data-fc="reveal" aria-controls="fcBackPanel" aria-expanded="' + s.revealed + '" title="Flip card (Space / Enter)">' + (s.revealed ? 'Show question' : 'Flip for answer') + '</button></div>' +
       (!browsing && s.revealed ? '<div class="fc-ratings" aria-label="How well did you recall it?">' + ['again', 'hard', 'good', 'easy'].map((r, i) => '<button class="btn fc-rating" data-fc="rate" data-rating="' + r + '" title="' + r + ' (' + (i + 1) + ')"><strong>' + r[0].toUpperCase() + r.slice(1) + '</strong><small>' + duration(C.schedule(card.progress, r).interval) + '</small></button>').join('') + '</div>' : '') +
-      (browsing ? '<div class="fc-browse-actions">' + button('previous', '← Previous', s.cursor === 0 ? 'disabled' : '') + '<details class="fc-card-menu"><summary>Card options</summary><div class="fc-actions">' + button('edit', 'Edit', 'title="Edit card (E)"') + button('delete-card', 'Delete card') + '</div></details>' + button('next', 'Next →', s.cursor === s.queue.length - 1 ? 'disabled' : '') + '</div>' : '') + '</article>';
+      (browsing ? '<div class="fc-browse-actions">' + button('previous', '← Previous', s.cursor === 0 ? 'disabled' : '') + '<details class="fc-card-menu"><summary>Card options</summary><div class="fc-actions">' + button('edit', 'Edit', 'title="Edit card (E)"') + button('delete-card', 'Delete card') + '</div></details>' + button('next', 'Next →', s.cursor === s.queue.length - 1 ? 'disabled' : '') + '</div>' : '') +
+      '<div class="fc-card-copy">' + button('copy-card', icon('copy') + 'Copy <kbd>C</kbd>', 'title="Copy this card (C)" aria-label="Copy this card"') + '</div>' + '</article>';
     rich('fcFront', card.front);
     rich('fcBack', card.back);
     if (animateFlip) { const flip = $('fcStudyBody').querySelector('.fc-flip-card'); requestAnimationFrame(() => requestAnimationFrame(() => flip.classList.toggle('is-flipped', s.revealed))); }
@@ -180,8 +181,30 @@
     const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   async function clipboard(value) {
-    try { await navigator.clipboard.writeText(value); notice('Copied. Paste it into your AI chat.'); }
-    catch (_) { notice('Clipboard access is unavailable. The text is selected below so you can copy it manually.'); openImport(); $('fcJson').value = value; $('fcJson').select(); }
+    if (navigator.clipboard?.writeText) {
+      try { await navigator.clipboard.writeText(value); notice('Copied. Paste it into your AI chat.'); return; } catch (_) {}
+    }
+    try {
+      const field = document.createElement('textarea');
+      field.value = value; field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+      document.body.appendChild(field); field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      if (copied) { notice('Copied. Paste it into your AI chat.'); return; }
+    } catch (_) {}
+    notice('Clipboard access is unavailable. The text is selected below so you can copy it manually.');
+    openImport(); $('fcJson').value = value; $('fcJson').select();
+  }
+  function copyCard() {
+    const s = state.session;
+    if (!s || editor || s.cursor >= s.queue.length) return;
+    const deck = state.decks.find(d => d.id === s.deckId);
+    const card = deck?.cards.find(c => c.id === s.queue[s.cursor]);
+    if (!card) return;
+    const lines = ['Front: ' + String(card.front || ''), 'Back: ' + String(card.back || '')];
+    if (card.tags?.length) lines.push('Tags: ' + card.tags.join(', '));
+    clipboard(lines.join('\n\n'));
   }
   async function copyPrompt(btn) {
     if (btn) btn.disabled = true;
@@ -216,6 +239,7 @@
     else if (action === 'example') { openImport(); $('fcJson').value = JSON.stringify(example, null, 2); preview(); }
     else if (action === 'copy-prompt') copyPrompt(btn);
     else if (action === 'copy-schema') clipboard(JSON.stringify({ name: 'My topic', cards: [{ front: 'A question?', back: 'The answer, with a short explanation.', tags: ['topic'] }] }, null, 2));
+    else if (action === 'copy-card') copyCard();
     else if (action === 'preview') preview();
     else if (action === 'load-import') loadImport();
     else if (action === 'save-import') saveImport();
@@ -306,6 +330,7 @@
       if (lower === 'c') return consume(() => $('flashcardsView').querySelector('.fc-heading [data-fc=copy-schema]').click());
       return false;
     }
+    if (lower === 'c') return consume(copyCard);
     if (lower === 'b') return consume(() => invoke('library'));
     if (lower === 'u' && undo) return consume(() => invoke('undo'));
     const s = state.session;

@@ -11,7 +11,10 @@
   padding: 14px !important;
   border: 1px solid var(--line);
   border-radius: 16px !important;
-  background: var(--surface);
+  /* Always opaque: the palette floats above the quiz canvas and must not
+     show question text through it, whatever alpha a theme uses. */
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--surface), var(--surface));
   overflow-x: hidden !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;

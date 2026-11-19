@@ -3,7 +3,7 @@ body {
   --bg: #fdfdfd;
   --surface: #ffffff;
   --surface2: #f4f6f9;
-  --text: #0a0f1d;
+  --text: #000000;
   --muted: #5e6c84;
   --line: #e1e6ef;
   --primary: #4338ca;
@@ -20,8 +20,8 @@ body {
 
 body.dark {
   --bg: #030712;
-  --surface: #0f172a;
-  --surface2: #1e293b;
+  --surface: #0a1020;
+  --surface2: #131c2d;
   --text: #f8fafc;
   --muted: #94a3b8;
   --line: #2d3748;
@@ -39,49 +39,49 @@ body.dark {
 
 body:not(.dark).scheme-ocean {
   --bg: #f0f7ff; --surface: #ffffff; --surface2: #e0f2fe;
-  --text: #0c4a6e; --muted: #64748b; --line: #bae6fd;
+  --text: #000000; --muted: #64748b; --line: #bae6fd;
   --primary: #0284c7; --primary2: #38bdf8; --theme-tint: #e0f2fe;
 }
 body:not(.dark).scheme-forest {
   --bg: #f0fdf4; --surface: #ffffff; --surface2: #dcfce7;
-  --text: #064e3b; --muted: #64748b; --line: #bbf7d0;
+  --text: #000000; --muted: #64748b; --line: #bbf7d0;
   --primary: #059669; --primary2: #10b981; --theme-tint: #dcfce7;
 }
 body:not(.dark).scheme-sunset {
   --bg: #fffaf0; --surface: #ffffff; --surface2: #ffedd5;
-  --text: #7c2d12; --muted: #64748b; --line: #fed7aa;
+  --text: #000000; --muted: #64748b; --line: #fed7aa;
   --primary: #ea580c; --primary2: #f97316; --theme-tint: #ffedd5;
-}
-body:not(.dark).scheme-slate {
-  --bg: #f9fafb; --surface: #ffffff; --surface2: #f3f4f6;
-  --text: #111827; --muted: #6b7280; --line: #e5e7eb;
-  --primary: #374151; --primary2: #4b5563; --theme-tint: #f3f4f6;
 }
 body:not(.dark).scheme-cyber {
   --bg: #f8fafc; --surface: #ffffff; --surface2: #f1f5f9;
-  --text: #1e1b4b; --muted: #64748b; --line: #e2e8f0;
+  --text: #000000; --muted: #64748b; --line: #e2e8f0;
   --primary: #6366f1; --primary2: #a855f7; --theme-tint: #eef2ff;
 }
 
+/* Dark schemes use opaque surfaces: cards (including the quiz question
+   palette) must stay solid and readable over the page background. */
 body.dark.scheme-ocean {
-  --bg: #020617; --surface: rgba(12, 74, 110, 0.1); --surface2: rgba(12, 74, 110, 0.2);
-  --line: rgba(12, 74, 110, 0.3); --primary: #38bdf8; --primary2: #7dd3fc;
+  --bg: #0d2029; --surface: #0d2027; --surface2: #142b33;
+  --text: #e4f4f6; --muted: #9bbbc1; --line: #31515b;
+  --primary: #72c8d2; --primary2: #45a8ba;
 }
 body.dark.scheme-forest {
-  --bg: #020617; --surface: rgba(6, 78, 59, 0.1); --surface2: rgba(6, 78, 59, 0.2);
-  --line: rgba(6, 78, 59, 0.3); --primary: #10b981; --primary2: #34d399;
+  --bg: #142019; --surface: #142119; --surface2: #1c2d21;
+  --text: #edf5e9; --muted: #a9bda9; --line: #3d5742;
+  --primary: #91c89a; --primary2: #6aaa78;
 }
 body.dark.scheme-sunset {
-  --bg: #0c0a09; --surface: rgba(67, 20, 7, 0.1); --surface2: rgba(67, 20, 7, 0.2);
-  --line: rgba(67, 20, 7, 0.3); --primary: #f97316; --primary2: #fb923c;
+  --bg: #251a19; --surface: #241a17; --surface2: #33231e;
+  --text: #fff0e5; --muted: #d0aaa0; --line: #65463b;
+  --primary: #ff9c79; --primary2: #e97862;
 }
-body.dark.scheme-slate {
-  --bg: #030712; --surface: #111827; --surface2: #1f2937;
-  --line: #374151; --primary: #9ca3af; --primary2: #d1d5db;
-}
+/* Cyber is the one intentionally translucent dark scheme: glassy surfaces
+   over a deep background. Cards that must stay solid (e.g. the question
+   palette) layer this tint over an opaque base in their own styles. */
 body.dark.scheme-cyber {
   --bg: #020617; --surface: rgba(30, 27, 75, 0.2); --surface2: rgba(30, 27, 75, 0.3);
-  --line: #4338ca; --primary: #818cf8; --primary2: #c084fc;
+  --text: #eef0ff; --muted: #a8add6; --line: #3b4170;
+  --primary: #a5b4fc; --primary2: #c084fc;
 }
 
 body, body:not(.dark), body.dark, body:not(.dark)[class*="scheme-"], body.dark[class*="scheme-"] {

@@ -1,3 +1,24 @@
+/* Mobile quiz header: keep the quiz title instead of dropping it. */
+@media(max-width:600px){
+  body.exam-active header .global-exam-title{
+    display:block!important;flex:1 1 auto!important;min-width:0;
+    margin:0 4px!important;text-align:center;
+    font-size:12px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+}
+
+/* Quiz options follow the font and text-size chosen in Settings. */
+#examView .option-text{
+  font-family:var(--exam-font,"DM Sans","Segoe UI",sans-serif)!important;
+  font-size:calc(16px * var(--question-text-scale,1))!important;
+  line-height:1.5!important
+}
+
+/* Keep the app icon in the heading bar while quizzing; hide only its label. */
+body.exam-active header .brand{display:flex!important;gap:0!important;padding:0;margin-right:auto}
+body.exam-active header .brand span{display:none!important}
+body.exam-active header .brand .logo{width:34px;height:34px;border-radius:10px}
+
 /* Visible tools use a quiet, compact row below question progress. */
 body.exam-active #examView .qtop { gap: 12px; align-items: center; font-size: 13px; }
 #examView .modepicker { display: flex !important; flex-wrap: nowrap !important; overflow: visible !important; gap: 8px !important; }

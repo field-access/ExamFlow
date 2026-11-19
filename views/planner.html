@@ -40,7 +40,7 @@
   </div>
   <dialog id="planComposer" class="planner-composer" aria-labelledby="planComposerTitle">
     <div class="quick-plan planner-paste-card">
-      <div class="quick-plan-head"><h2 id="planComposerTitle">Plan a quiz</h2><button class="btn" type="button" onclick="closePlanComposer()" aria-label="Close quiz planner">×</button></div>
+      <div class="quick-plan-head"><div><h2 id="planComposerTitle">Plan a quiz</h2><p class="composer-hint">Paste quiz JSON to schedule a future test.</p></div><button class="btn composer-close" type="button" onclick="closePlanComposer()" aria-label="Close quiz planner">×</button></div>
       <div class="planner-input-heading"><label for="planJson">Quiz JSON</label><button id="planPasteBtn" class="btn" type="button" onclick="pasteFromClipboard('planJson','planJsonStatus','planPasteBtn')"><svg class="ui-icon"><use href="#icon-copy"/></svg>Paste</button></div>
       <textarea id="planJson" class="home-json-input quick-plan-input" spellcheck="false" placeholder="Paste your quiz JSON…" autofocus></textarea>
       <div id="planJsonStatus" class="paste-status" role="status">Ctrl/Cmd+Enter to plan</div>

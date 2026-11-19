@@ -5,33 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QuizFlow — Practice & Quizzes</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/mhchem.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/mhchem.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
 
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 <link rel="stylesheet" href="css/prompt-library.css">
 <link rel="stylesheet" href="css/question-palette.css">
-<link rel="stylesheet" href="css/themes.css?v=3">
+<link rel="stylesheet" href="css/themes.css?v=6">
 <link rel="stylesheet" href="css/study-dashboard.css">
 <link rel="stylesheet" href="css/interface.css">
 <link rel="stylesheet" href="css/answer-feedback.css">
 <link rel="stylesheet" href="css/controls.css?v=2">
 <link rel="stylesheet" href="css/glow.css">
-<link rel="stylesheet" href="css/flashcards.css">
-<link rel="stylesheet" href="css/exam-focus.css">
-<link rel="stylesheet" href="css/exam-explanation.css">
-<link rel="stylesheet" href="css/cbq-review-preview.css">
+<link rel="stylesheet" href="css/flashcards.css?v=6">
+<link rel="stylesheet" href="css/exam-focus.css?v=5">
+<link rel="stylesheet" href="css/exam-explanation.css?v=4">
+<link rel="stylesheet" href="css/cbq-review-preview.css?v=2">
 <link rel="stylesheet" href="css/study-accent.css?v=3">
-<link rel="stylesheet" href="css/theme-picker.css">
+<link rel="stylesheet" href="css/theme-picker.css?v=2">
 <link rel="stylesheet" href="css/home-focus.css">
 <link rel="stylesheet" href="css/library-storage.css">
 <link rel="stylesheet" href="css/plan-review.css">
 <link rel="stylesheet" href="css/study-suggestions.css">
+<link rel="stylesheet" href="css/import-cards.css">
+<link rel="stylesheet" href="css/theme-awareness.css?v=3">
+<link rel="stylesheet" href="css/results-style.css?v=2">
+<link rel="stylesheet" href="css/planner-composer.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Merriweather:wght@400;700;800&family=Nunito+Sans:wght@400;600;700;800&family=Open+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Source+Serif+4:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Merriweather:wght@400;700;800&family=Nunito+Sans:wght@400;600;700;800&family=Open+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Source+Serif+4:wght@400;500;600;700;800&family=EB+Garamond:wght@400;500;600;700&family=Crimson+Pro:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Spectral:wght@400;500;600;700&family=STIX+Two+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 </head>
 <body>
@@ -108,7 +112,7 @@
 <section class="json-home card">
     <div class="json-home-head">
       <div><h3>Paste your CBQ</h3></div>
-      <div style="display:flex;gap:7px">
+      <div class="card-actions">
         <button id="homePasteBtn" class="btn primary" type="button" onclick="pasteFromClipboard('homeJson','homeJsonStatus','homePasteBtn')"><svg class="ui-icon"><use href="#icon-copy"/></svg>Paste from Clipboard</button>
         <button class="btn" type="button" onclick="document.getElementById('homeJson').value=''">Clear</button>
       </div>
@@ -116,7 +120,7 @@
     <textarea id="homeJson" class="home-json-input" spellcheck="false" placeholder='Paste your CBQ JSON directly here...'></textarea>
     <div class="home-json-footer">
       <div><div id="homeJsonStatus" class="paste-status">JSON · LaTeX · images</div></div>
-      <div style="display:flex;gap:7px"><label class="filelabel"><svg class="ui-icon"><use href="#icon-file"/></svg>JSON file<input type="file" accept=".json,application/json" onchange="readHomeFile(event)"></label><button class="btn primary" onclick="startHomeQuiz()">Load & Start →</button></div>
+      <div class="card-actions"><label class="filelabel"><svg class="ui-icon"><use href="#icon-file"/></svg>JSON file<input type="file" accept=".json,application/json" onchange="readHomeFile(event)"></label><button class="btn primary" onclick="startHomeQuiz()">Load & Start →</button></div>
     </div>
   </section>
   </div>
@@ -231,7 +235,6 @@
 <main>
 <section class="question card">
   <div class="qtop">
-
     <div id="examTimerControl" class="timer" style="margin:0;"><svg class="ui-icon"><use href="#icon-clock"/></svg><span id="timer">30:00</span></div>
     <div><span class="qnum">Question <span id="currentLabel">0</span></span> <span>of <span id="totalLabel">0</span></span></div>
     <div class="modepicker">
@@ -315,40 +318,37 @@
 <div class="results-page">
   <div class="results-topbar">
     <div class="results-title">
-      <div class="results-title-icon">🏆</div>
-      <div><h1>Test Results</h1><p id="resultSubtitle">CBQ · Practice Mode</p></div>
+      <div><h1>Results</h1><p id="resultSubtitle">CBQ · Practice Mode</p></div>
     </div>
     <div class="results-actions">
-      <button class="btn" onclick="showView('home')">← Change Exam</button>
-      <button class="btn" onclick="retakeLastTest()">↻ Retake</button>
+      <button class="btn" onclick="showView('home')">Change exam</button>
+      <button class="btn primary" onclick="retakeLastTest()">Retake</button>
     </div>
   </div>
 
   <section class="result-hero card">
     <div class="result-hero-top">
-      <div id="resultStatus" class="result-status">💪 Needs Improvement</div>
       <div class="result-score"><span id="resultScore">0</span><span id="resultMax">/0</span></div>
-      <div id="resultPercent" class="result-percent">0.0%</div>
-      <div id="resultTime" class="result-time">◷ Time taken: 0s</div>
-      <div class="result-progress"><i id="resultProgressBar"></i></div>
+      <div class="result-summary">
+        <div id="resultPercent" class="result-percent">0.0%</div>
+        <div id="resultStatus" class="result-status">Needs Improvement</div>
+        <div id="resultTime" class="result-time">0s</div>
+      </div>
     </div>
+    <div class="result-progress"><i id="resultProgressBar"></i></div>
     <div class="result-stats">
-      <div class="result-stat"><div class="result-stat-icon">✓</div><b id="resultAttempted">0</b><small>Attempted</small></div>
-      <div class="result-stat correct"><div class="result-stat-icon">✓</div><b id="resultCorrect">0</b><small>Correct</small></div>
-      <div class="result-stat wrong"><div class="result-stat-icon">×</div><b id="resultWrong">0</b><small>Wrong</small></div>
-      <div class="result-stat skip"><div class="result-stat-icon">−</div><b id="resultSkipped">0</b><small>Skipped</small></div>
+      <div class="result-stat"><b id="resultAttempted">0</b><small>Attempted</small></div>
+      <div class="result-stat correct"><b id="resultCorrect">0</b><small>Correct</small></div>
+      <div class="result-stat wrong"><b id="resultWrong">0</b><small>Wrong</small></div>
+      <div class="result-stat skip"><b id="resultSkipped">0</b><small>Skipped</small></div>
     </div>
-  </section>
-
-  <section class="result-section card">
-    <div class="section-head">Section Performance</div>
-    <div id="sectionPerformance" class="section-body"></div>
+    <div id="sectionPerformance" class="section-performance"></div>
   </section>
 
   <section class="result-section card">
     <div class="section-body">
       <div class="review-head">
-        <div class="review-title">⚱ Question Review <span id="reviewShown">(0 shown)</span></div>
+        <div class="review-title">Question review <span id="reviewShown">(0 shown)</span></div>
         <div class="filters">
           <select id="resultSectionFilter" onchange="renderResultQuestions()"><option>All Sections</option></select>
           <button class="filter-btn active" data-filter="all" onclick="setResultFilter('all')">All</button>
@@ -363,10 +363,6 @@
     <div id="resultQuestions"></div>
   </section>
 
-  <div class="result-bottom-grid">
-    <section class="result-insight card"><h3><svg class="ui-icon"><use href="#icon-brain"/></svg> What to work on</h3><p id="resultInsight">Complete a test to receive targeted advice.</p></section>
-    <section class="result-insight card"><h3><svg class="ui-icon"><use href="#icon-target"/></svg> Next step</h3><p id="resultNextStep">Use Practice Mode to strengthen weak concepts, then retake in Exam Mode.</p></section>
-  </div>
 </div>
 </section>
 
@@ -412,7 +408,7 @@
   </div>
   <dialog id="planComposer" class="planner-composer" aria-labelledby="planComposerTitle">
     <div class="quick-plan planner-paste-card">
-      <div class="quick-plan-head"><h2 id="planComposerTitle">Plan a quiz</h2><button class="btn" type="button" onclick="closePlanComposer()" aria-label="Close quiz planner">×</button></div>
+      <div class="quick-plan-head"><div><h2 id="planComposerTitle">Plan a quiz</h2><p class="composer-hint">Paste quiz JSON to schedule a future test.</p></div><button class="btn composer-close" type="button" onclick="closePlanComposer()" aria-label="Close quiz planner">×</button></div>
       <div class="planner-input-heading"><label for="planJson">Quiz JSON</label><button id="planPasteBtn" class="btn" type="button" onclick="pasteFromClipboard('planJson','planJsonStatus','planPasteBtn')"><svg class="ui-icon"><use href="#icon-copy"/></svg>Paste</button></div>
       <textarea id="planJson" class="home-json-input quick-plan-input" spellcheck="false" placeholder="Paste your quiz JSON…" autofocus></textarea>
       <div id="planJsonStatus" class="paste-status" role="status">Ctrl/Cmd+Enter to plan</div>
@@ -448,6 +444,19 @@
 <option value="IBM Plex Mono">IBM Plex Mono</option>
 <option value="JetBrains Mono">JetBrains Mono</option>
 <option value="Fira Code">Fira Code</option>
+<optgroup label="Academic serif">
+<option value="Academic Union">Academic Union (readable mix)</option>
+<option value="STIX Two Text">STIX Two Text</option>
+<option value="EB Garamond">EB Garamond</option>
+<option value="Crimson Pro">Crimson Pro</option>
+<option value="Spectral">Spectral</option>
+<option value="Newsreader">Newsreader</option>
+<option value="Palatino">Palatino</option>
+<option value="Cambria">Cambria</option>
+<option value="Garamond">Garamond</option>
+<option value="Georgia">Georgia</option>
+<option value="Charter">Charter</option>
+</optgroup>
 </select></div></section>
     <section class="setting card setting-text-size"><h3><svg class="ui-icon"><use href="#icon-text"/></svg> Text size</h3><div class="setting-control"><select id="questionTextSizeSelect" onchange="saveSettings()">
 <option value="small">Small</option>
@@ -467,7 +476,6 @@
         <label class="theme-choice" data-theme="ocean"><input type="radio" name="colorScheme" value="ocean" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Ocean</span><span class="theme-choice-description">Soft sea glass</span></span></label>
         <label class="theme-choice" data-theme="forest"><input type="radio" name="colorScheme" value="forest" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Sage</span><span class="theme-choice-description">Muted botanical</span></span></label>
         <label class="theme-choice" data-theme="sunset"><input type="radio" name="colorScheme" value="sunset" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Clay</span><span class="theme-choice-description">Gentle rose stone</span></span></label>
-        <label class="theme-choice" data-theme="slate"><input type="radio" name="colorScheme" value="slate" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Graphite</span><span class="theme-choice-description">Balanced neutrals</span></span></label>
         <label class="theme-choice" data-theme="cyber"><input type="radio" name="colorScheme" value="cyber" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Cyber</span><span class="theme-choice-description">Vibrant & neon dark</span></span></label>
       </div>
     </section>
@@ -581,7 +589,7 @@
       <div><dt><kbd>E</kbd></dt><dd>Edit card in Browse</dd></div>
       <div><dt><kbd>B</kbd></dt><dd>Back to decks</dd></div>
       <div><dt><kbd>N</kbd></dt><dd>Add a deck from the library</dd></div>
-      <div><dt><kbd>C</kbd></dt><dd>Copy schema from the library</dd></div>
+      <div><dt><kbd>C</kbd></dt><dd>Copy the current card · copy schema in the library</dd></div>
       <div><dt><kbd data-shortcut-primary>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Paste clipboard & load deck · save card edits</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close help, cancel edit, or close import</dd></div>
       <div><dt><kbd>?</kbd></dt><dd>Show shortcuts</dd></div>
@@ -595,13 +603,12 @@
 <div id="importer" class="modal">
 <div class="importbox">
   <h2>＋ Add CBQ Quiz</h2>
-  <p>Paste your quiz JSON directly. No template is inserted — optimized for fast CBQ copy/paste. Supports flat lists, explicit sections, aliases, and LaTeX.</p>
-  <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+  <div class="importbox-toolbar card-actions">
     <button id="importPasteBtn" class="btn primary" onclick="pasteFromClipboard('jsonInput','jsonStatus','importPasteBtn')"><svg class="ui-icon"><use href="#icon-copy"/></svg>Paste from Clipboard</button>
   </div>
   <textarea id="jsonInput" class="jsoninput" spellcheck="false" placeholder='Paste your CBQ quiz JSON directly here...'></textarea>
   <div id="jsonStatus" class="status"></div>
-  <div class="importfoot"><label class="filelabel"><svg class="ui-icon"><use href="#icon-file"/></svg>Import .json<input type="file" accept=".json,application/json" onchange="readFile(event)"></label><div style="display:flex;gap:7px"><button class="btn" onclick="closeImporter()">Cancel</button><button class="btn primary" onclick="loadQuiz()">Load Quiz</button></div></div>
+  <div class="importfoot"><label class="filelabel"><svg class="ui-icon"><use href="#icon-file"/></svg>Import .json<input type="file" accept=".json,application/json" onchange="readFile(event)"></label><div class="card-actions"><button class="btn" onclick="closeImporter()">Cancel</button><button class="btn primary" onclick="loadQuiz()">Load Quiz</button></div></div>
 </div>
 </div>
 
@@ -632,14 +639,14 @@
 <script src="js/keyboard-shortcuts.js"></script>
 <script src="js/study-dashboard.js"></script>
 <script src="js/flashcards-core.js"></script>
-<script src="js/flashcard-library.js"></script>
+<script src="js/flashcard-library.js?v=2"></script>
 <script src="js/cbq-review-preview.js"></script>
-<script src="js/flashcards.js"></script>
+<script src="js/flashcards.js?v=3"></script>
 <script src="js/prompt-lab.js"></script>
-<script src="js/session-files.js"></script>
+<script src="js/session-files.js?v=2"></script>
 <script src="js/plan-review-queue.js"></script>
 <script src="js/planner-ui.js"></script>
 <script src="js/study-suggestions.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

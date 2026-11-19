@@ -84,7 +84,9 @@ body:has(#flashcardsView.active) { background: var(--bg); }
 .fc-calendar-days .is-today { border-color:var(--primary); }
 #flashcardsView .fc-date-index label { margin:16px 0 6px; font-size:12px; color:var(--muted); }
 #flashcardsView #fcDateJump { width:100%; min-width:0; box-sizing:border-box; padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--text); font:inherit; font-size:13px; }
-#flashcardsView .fc-all-dates { width:100%; margin-top:8px; min-height:36px; }
+#flashcardsView .fc-date-actions { display:flex; gap:7px; margin-top:8px; }
+#flashcardsView .fc-date-actions .btn { flex:1 1 0; min-height:36px; }
+#flashcardsView .fc-today.is-active { border-color:var(--primary); color:var(--primary); background:var(--primary-soft); }
 .fc-selected-date { margin:10px 0 0; color:var(--muted); font-size:12px; }
 #flashcardsView .fc-date-group>h3 { margin:0 0 10px; color:var(--muted); font-size:14px; font-weight:500; }
 .fc-date-group + .fc-date-group { margin-top:22px; }
@@ -100,10 +102,10 @@ body:has(#flashcardsView.active) { background: var(--bg); }
 .fc-study-toolbar { margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
 .fc-study-toolbar > div { flex: 1; min-width: 0; }
 .fc-study-toolbar h2 { overflow-wrap: anywhere; margin-bottom: 4px !important; font-size: 19px !important; }
-.fc-progress { width: min(100%, 800px); height: 3px; border: none; display: block; margin: 0 auto 20px; accent-color: var(--primary); border-radius: 10px; overflow: hidden; background: var(--line); }
+.fc-progress { width: min(100%, 720px); height: 3px; border: none; display: block; margin: 0 auto 20px; accent-color: var(--primary); border-radius: 10px; overflow: hidden; background: var(--line); }
 .fc-progress::-webkit-progress-bar { background: var(--line); }
 .fc-progress::-webkit-progress-value { background: var(--primary); }
-.fc-review-card { max-width: 800px; margin: 0 auto; scroll-margin-top: 90px; }
+.fc-review-card { max-width: 720px; margin: 0 auto; scroll-margin-top: 90px; }
 .fc-card-scene { perspective: 1400px; }
 .fc-flip-card { display: grid; transform-style: preserve-3d; transition: transform .46s cubic-bezier(.22,.65,.25,1); }
 .fc-flip-card.is-flipped { transform: rotateY(180deg); }
@@ -117,7 +119,11 @@ body:has(#flashcardsView.active) { background: var(--bg); }
 .fc-back-content { font-size: 18px; line-height: 1.7; flex: 1; }
 .fc-back-content p:first-child { margin-top: 0; }
 .fc-back-content p:last-child { margin-bottom: 0; }
-.fc-flip-actions { display: flex; justify-content: center; margin: 20px 0; }
+.fc-flip-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+.fc-card-copy { display: flex; justify-content: flex-end; margin-top: 10px; }
+#flashcardsView .fc-card-copy [data-fc=copy-card] { min-height:28px; padding:3px 8px; gap:4px; border-color:transparent; background:transparent; color:var(--muted); font-size:11px; font-weight:500; box-shadow:none; }
+#flashcardsView .fc-card-copy [data-fc=copy-card]:hover { border-color:var(--line); background:var(--surface2); color:var(--primary); }
+.fc-card-copy kbd { margin-left:2px; padding:0 4px; border:1px solid var(--line); border-radius:4px; font:10px/1.5 ui-monospace,monospace; }
 .fc-flip-actions .btn { min-width: 180px; }
 .fc-ratings { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
 #flashcardsView .fc-rating { display: flex; flex-direction: column; gap: 6px; min-height: 66px; padding: 12px; border: 1px solid var(--line); color: var(--rating); background: var(--surface); border-radius: 12px; cursor: pointer; font: inherit; }
@@ -186,3 +192,8 @@ body:has(#flashcardsView.active) { background: var(--bg); }
   .fc-key-list dd { text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .fc-flip-card { transition: none; } }
+
+/* Follow the global question text size from Settings. */
+#flashcardsView .fc-front { font-size:calc(clamp(21px,2.3vw,25px)*var(--question-text-scale,1))!important; }
+#flashcardsView .fc-back-content { font-size:calc(18px*var(--question-text-scale,1))!important; }
+#flashcardsView .fc-preview-card { font-size:calc(16px*var(--question-text-scale,1))!important; }

@@ -2567,12 +2567,6 @@ body:not(.dark).scheme-sunset{
   --ink:#402b2a;--paper:#fffdfa;--paper2:#f8e8dc;--accent:#c65d4e;--accent2:#e48a57;--gold:#bd7926;--green:#36815d;
   --ux-primary:#c65d4e;--ux-primary-2:#e48a57;background:radial-gradient(circle at 8% 5%,#f8dfc7 0,transparent 35%),var(--bg)
 }
-body:not(.dark).scheme-slate{
-  --bg:#eef1f5;--surface:#fcfdff;--surface2:#e3e8ef;--text:#202a38;--muted:#687486;--line:#cfd7e2;
-  --primary:#405d86;--primary2:#6788b4;--good:#287b65;--warn:#b57d2c;--bad:#bb565b;
-  --ink:#202a38;--paper:#fcfdff;--paper2:#e3e8ef;--accent:#405d86;--accent2:#6788b4;--gold:#b57d2c;--green:#287b65;
-  --ux-primary:#405d86;--ux-primary-2:#6788b4;background:radial-gradient(circle at 85% 0%,#dce4ef 0,transparent 35%),var(--bg)
-}
 
 /* Translucent, softly illuminated surfaces for answer and explanation cards. */
 #examView #explanation,
@@ -3671,12 +3665,6 @@ body.dark.scheme-sunset{
   --accent:#ff9c79;--accent2:#e97862;--ux-primary:#f28b73;--ux-primary-2:#c96568;
   --shadow:0 16px 42px rgba(0,0,0,.34);--ux-shadow-sm:0 5px 18px rgba(0,0,0,.23);--ux-shadow-md:0 12px 32px rgba(0,0,0,.34);
 }
-body.dark.scheme-slate{
-  --bg:#151d29;--surface:#202b3b;--surface2:#2c394c;--text:#edf2fa;--muted:#abb8ca;--line:#425168;
-  --primary:#9ab8e4;--primary2:#769bd0;--good:#64c6a4;--warn:#e7bd70;--bad:#ed8992;
-  --accent:#9ab8e4;--accent2:#769bd0;--ux-primary:#8caedc;--ux-primary-2:#6d8fc2;
-  --shadow:0 16px 42px rgba(0,0,0,.32);--ux-shadow-sm:0 5px 18px rgba(0,0,0,.22);--ux-shadow-md:0 12px 32px rgba(0,0,0,.32);
-}
 
 #settingsView,
 #settingsView :where(*) {
@@ -4392,3 +4380,14 @@ input:focus, textarea:focus, select:focus {
   border-color: var(--primary) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent) !important;
 }
+
+/* Rendered markdown in the post-quiz results page. */
+#testResultsView .result-qtext.quiz-rich-text p{margin:0 0 .5em}
+#testResultsView .result-qtext.quiz-rich-text > :last-child{margin-bottom:0}
+#testResultsView .result-explanation-text.quiz-rich-text p{margin:0 0 .6em}
+#testResultsView .result-explanation-text.quiz-rich-text > :last-child{margin-bottom:0}
+#testResultsView .result-option-text.quiz-rich-text p{margin:0}
+#testResultsView .result-qtext .quiz-code-block,
+#testResultsView .result-explanation-text .quiz-code-block{margin:.5em 0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font-size:.9em;white-space:pre;overflow-x:auto}
+#testResultsView .result-qtext .katex-display,
+#testResultsView .result-explanation-text .katex-display{max-width:100%;overflow-x:auto}

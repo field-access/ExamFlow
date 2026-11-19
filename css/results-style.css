@@ -1,0 +1,82 @@
+/* Quiet, single-focus results page: fewer boxes, less repeated scaffolding. */
+#testResultsView .results-page{max-width:920px;margin:0 auto;padding:6px 0 48px}
+#testResultsView .results-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:2px 0 14px;margin-bottom:16px;border-bottom:1px solid var(--line)
+}
+#testResultsView .results-title h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+#testResultsView .results-title p{margin:2px 0 0;color:var(--muted);font-size:12px}
+#testResultsView .results-actions{display:flex;gap:8px}
+#testResultsView .results-actions .btn{min-height:34px;padding:7px 13px;font-size:12px}
+
+#testResultsView .result-hero{padding:20px 22px;border-radius:16px}
+#testResultsView .result-hero-top{display:flex;align-items:center;gap:20px;padding:0;border:0;background:none;text-align:left}
+#testResultsView .result-score{font-size:46px;font-weight:800;line-height:1;margin:0;letter-spacing:-.03em}
+#testResultsView .result-score span{font-size:18px;color:var(--muted);font-weight:600}
+#testResultsView .result-summary{display:flex;flex-direction:column;gap:2px}
+#testResultsView .result-percent{font-size:20px;font-weight:700;margin:0;color:var(--primary)!important}
+#testResultsView .result-status{border:0!important;background:none!important;padding:0!important;font-size:12px!important;font-weight:600!important}
+#testResultsView .result-time{font-size:11px;margin:0;color:var(--muted)!important}
+#testResultsView .result-progress{height:8px;margin:18px 0 16px;border-radius:99px}
+#testResultsView .result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);padding-top:14px}
+#testResultsView .result-stat{padding:0 14px;border-right:1px solid var(--line);text-align:left}
+#testResultsView .result-stat:first-child{padding-left:0}
+#testResultsView .result-stat:last-child{border-right:0}
+#testResultsView .result-stat-icon{display:none}
+#testResultsView .result-stat b{font-size:20px;display:block}
+#testResultsView .result-stat small{font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+#testResultsView .section-performance{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:10px 20px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)
+}
+#testResultsView .section-performance>div{margin:0}
+#testResultsView .perf-head{font-size:11px;margin:0}
+#testResultsView .perf-title{font-size:12px}
+#testResultsView .perf-score{font-size:11px}
+#testResultsView .perf-meta{font-size:10px}
+#testResultsView .perf-bar{height:5px;margin-top:6px}
+
+#testResultsView .result-section{padding:0;border-radius:16px;overflow:hidden}
+#testResultsView .review-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 18px;margin:0;border-bottom:1px solid var(--line)
+}
+#testResultsView .review-title{font-size:14px;font-weight:700}
+#testResultsView .review-title span{font-size:11px;font-weight:500;color:var(--muted)}
+#testResultsView .filters{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#testResultsView .filters select,#testResultsView .filter-btn{min-height:30px;padding:5px 9px;font-size:11px;border-radius:8px}
+#testResultsView .filter-btn.active{
+  background:var(--primary-soft);color:var(--primary);
+  border-color:color-mix(in srgb,var(--primary) 40%,var(--line))
+}
+
+#testResultsView .result-question{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:13px 18px;align-items:start}
+#testResultsView .result-qno{width:24px;height:24px;font-size:10px}
+#testResultsView .result-qmeta{font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+#testResultsView .result-qtext{font-size:14px;line-height:1.55;margin-top:4px}
+#testResultsView .result-answer{font-size:12px;margin-top:5px}
+#testResultsView .result-mark{font-size:10px}
+#testResultsView .result-detail{
+  display:none;margin:10px 0 2px 34px;padding:12px 14px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface2);
+  font-size:12px;line-height:1.6
+}
+#testResultsView .result-question.open .result-detail{display:block}
+#testResultsView .result-explanation{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+#testResultsView .result-question .save-flashcard{
+  display:flex;width:max-content;margin:8px 0 0 auto;gap:5px;
+  min-height:28px;padding:3px 9px;border-color:transparent;background:transparent;
+  color:var(--muted);font-size:11px;font-weight:500;box-shadow:none
+}
+#testResultsView .result-question .save-flashcard:hover{border-color:var(--line);background:var(--surface);color:var(--primary)}
+#testResultsView .result-question .save-flashcard.is-saved{color:var(--good)}
+#testResultsView .result-question .save-flashcard kbd{padding:0 4px;border:1px solid var(--line);border-radius:4px;font:10px/1.5 ui-monospace,monospace;color:var(--muted)}
+
+@media(max-width:640px){
+  #testResultsView .result-hero-top{gap:14px}
+  #testResultsView .result-score{font-size:38px}
+  #testResultsView .result-stats{grid-template-columns:repeat(2,1fr);gap:10px 0}
+  #testResultsView .result-stat:nth-child(2){border-right:0}
+  #testResultsView .result-question{padding:12px 14px}
+  #testResultsView .result-detail{margin-left:0}
+}

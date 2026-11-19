@@ -300,7 +300,7 @@ function applySettings(){
  document.body.classList.remove(...textSizes.map(x=>`question-text-${x}`));
  document.body.classList.add(`question-text-${textSize}`);
  const textSizeSelect=document.getElementById("questionTextSizeSelect");if(textSizeSelect)textSizeSelect.value=textSize;
- const schemes=["classic","ocean","forest","sunset","slate","cyber"];
+ const schemes=["classic","ocean","forest","sunset","cyber"];
  document.body.classList.remove(...schemes.map(x=>`scheme-${x}`));
  const scheme=schemes.includes(settings.colorScheme)?settings.colorScheme:"classic";
  settings.colorScheme=scheme;
@@ -334,11 +334,22 @@ function applySettings(){
  if(settings.fontFamily==="IBM Plex Mono") fstr = "'IBM Plex Mono', Consolas, monospace";
  if(settings.fontFamily==="JetBrains Mono") fstr = "'JetBrains Mono', Consolas, monospace";
  if(settings.fontFamily==="Fira Code") fstr = "'Fira Code', Consolas, monospace";
+  if(settings.fontFamily==="Academic Union") fstr = "'STIX Two Text','Source Serif 4','EB Garamond','Spectral',Georgia,serif";
+  if(settings.fontFamily==="STIX Two Text") fstr = "'STIX Two Text', Georgia, serif";
+  if(settings.fontFamily==="EB Garamond") fstr = "'EB Garamond', Georgia, serif";
+  if(settings.fontFamily==="Crimson Pro") fstr = "'Crimson Pro', Georgia, serif";
+  if(settings.fontFamily==="Spectral") fstr = "'Spectral', Georgia, serif";
+  if(settings.fontFamily==="Newsreader") fstr = "'Newsreader', Georgia, serif";
+  if(settings.fontFamily==="Palatino") fstr = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif";
+  if(settings.fontFamily==="Cambria") fstr = "Cambria,'STIX Two Text',Georgia,serif";
+  if(settings.fontFamily==="Garamond") fstr = "Garamond,'EB Garamond',Georgia,serif";
+  if(settings.fontFamily==="Georgia") fstr = "Georgia,'Times New Roman',serif";
+  if(settings.fontFamily==="Charter") fstr = "Charter,'Bitstream Charter','Source Serif 4',Georgia,serif";
  document.body.style.setProperty('--exam-font', fstr);
- mode=settings.defaultMode;updateModeUI()
+ updateModeUI()
 }
 function setTheme(x){settings.theme=x;put(K.settings,settings);applySettings()}
-function setColorScheme(value){if(!["classic","ocean","forest","sunset","slate","cyber"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
+function setColorScheme(value){if(!["classic","ocean","forest","sunset","cyber"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
 function setSoundEnabled(enabled){settings.soundEnabled=!!enabled;put(K.settings,settings);applySettings();toast(enabled?"Interface sounds on":"Interface sounds muted")}
 function setDefaultMode(x){settings.defaultMode=x;put(K.settings,settings);setMode(x)}
 function updateTheme(){document.getElementById("lightBtn").classList.toggle("active",settings.theme==="light");document.getElementById("darkBtn").classList.toggle("active",settings.theme==="dark")}
@@ -413,7 +424,7 @@ function normalizeImageSource(value){
  if(value&&typeof value==="object")return String(value.src??value.url??value.data??"").trim();
  return "";
 }
-function normalize(q,defaults={}){
+function normalizeCore(q,defaults={}){
  const text=q.question??q.text??"";
  const type=String(q.type??q.questionType??"mcq").toLowerCase().replace(/[\s-]+/g,"_");
  const explanation=q.explanation??q.reason??q.solution??q.rationale??"";
@@ -476,6 +487,11 @@ function normalize(q,defaults={}){
  return {type:type==="image_choice"?"image_choice":type==="image"?"image":"mcq",text,options:options.map(String),answer,explanation,hint,marks,negativeMarks,section,image};
 }
 
+function normalize(q,defaults={}){
+  const out=normalizeCore(q,defaults);
+  if(typeof q.note==="string")out.note=q.note;
+  return out;
+}
 function escapeInvalidJsonBackslashes(text){
  let output="",inString=false;
  for(let i=0;i<text.length;i++){
@@ -579,6 +595,25 @@ function parseQuiz(data){
 function openImporter(){document.getElementById("importer").classList.add("show");document.getElementById("jsonInput").value="";document.getElementById("jsonStatus").textContent="";setTimeout(()=>document.getElementById("jsonInput").focus(),40)}
 function closeImporter(){document.getElementById("importer").classList.remove("show")}
 function readFile(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>document.getElementById("jsonInput").value=r.result;r.readAsText(f)}
+function saveNewQuizSession(parsed){
+  const snapshot={questions,answers,reviews,checkedQuestions,current,seconds,quizDurationMinutes,mode,sessionId,examName,sections,examFinished,examId,matchOrders,timerState:cloneData(timerState)};
+  questions=prepareShuffledQuiz(parsed.questions);sections=parsed.sections;examName=parsed.name;examId=id();
+  answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;
+  quizDurationMinutes=clampDurationMinutes(parsed.durationMinutes,settings.defaultDuration||5);seconds=quizDurationMinutes*60;
+  timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;sessionId=null;examFinished=false;
+  let item;
+  try{
+    item=captureCurrentSession();item.id=id();
+    const sessions=get(K.sessions,[]);sessions.unshift(item);put(K.sessions,sessions);renderSessions();
+  }finally{
+    questions=snapshot.questions;answers=snapshot.answers;reviews=snapshot.reviews;checkedQuestions=snapshot.checkedQuestions;
+    current=snapshot.current;seconds=snapshot.seconds;quizDurationMinutes=snapshot.quizDurationMinutes;mode=snapshot.mode;
+    sessionId=snapshot.sessionId;examName=snapshot.examName;sections=snapshot.sections;examFinished=snapshot.examFinished;
+    examId=snapshot.examId;matchOrders=snapshot.matchOrders;timerState=snapshot.timerState;
+    render();updateModeUI();updateTimerUI();syncExamTitleBar();
+  }
+  return item;
+}
 function loadQuiz(){
  try{
    const source=parseQuizInput(document.getElementById("jsonInput").value);
@@ -586,13 +621,8 @@ function loadQuiz(){
      importSessionJSON(source).catch(error=>{document.getElementById("jsonStatus").className="status err";document.getElementById("jsonStatus").textContent="✕ "+error.message});return;
    }
    const parsed=parseQuiz(source);
-   questions=prepareShuffledQuiz(parsed.questions);sections=parsed.sections;examName=parsed.name;examId=id();
-   answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;
-   quizDurationMinutes=clampDurationMinutes(parsed.durationMinutes,settings.defaultDuration||5);seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;sessionId=null;examFinished=false;
-   if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;
-   if(document.getElementById("examMeta"))document.getElementById("examMeta").textContent=`${questions.length} questions · ${quizDurationMinutes} min · scoring from JSON`;
-   startLoadedExamTimer();registerActiveExam();closeImporter();showView("exam");render();saveSession();toast(`Loaded ${questions.length} questions ✓`);
- }catch(e){document.getElementById("jsonStatus").className="status err";document.getElementById("jsonStatus").textContent="✕ "+e.message}
+    const item=saveNewQuizSession(parsed);closeImporter();const opened=window.open('index.html?session='+encodeURIComponent(item.id),'_blank');toast(opened?`Opened ${item.questions.length} questions in a new tab ✓`:'Popup blocked — allow popups to open the quiz in a new tab.');return;
+    }catch(e){document.getElementById("jsonStatus").className="status err";document.getElementById("jsonStatus").textContent="✕ "+e.message}
 }
 
 
@@ -661,6 +691,10 @@ function formatExplanationText(text){
   if(text==null)return "";
   return String(text).trim();
 }
+function markdownSafeUrl(value){
+  const url=String(value||'').replace(/&amp;/g,'&').trim();
+  return /^(https?:\/\/|mailto:|data:image\/|\/|\.\.?\/|#)/i.test(url)?url:'';
+}
 function renderQuizInlineMarkdown(text){
   const tokens=[];
   const hold=html=>`\uE000${tokens.push(html)-1}\uE001`;
@@ -676,7 +710,15 @@ function renderQuizInlineMarkdown(text){
     .replace(/(^|[^\w])__([^_\n]+)__(?!\w)/g,"$1<strong>$2</strong>")
     .replace(/~~([^~\n]+)~~/g,"<del>$1</del>")
     .replace(/\*([^*\n]+)\*/g,"<em>$1</em>")
-    .replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,"$1<em>$2</em>");
+    .replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,"$1<em>$2</em>")
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g,(match,alt,url,title)=>{
+      const safe=markdownSafeUrl(url);if(!safe)return match;
+      return `<img src="${esc(safe)}" alt="${alt}"${title?` title="${esc(title)}"`:""} loading="lazy">`;
+    })
+    .replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g,(match,label,url,title)=>{
+      const safe=markdownSafeUrl(url);if(!safe)return match;
+      return `<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer"${title?` title="${esc(title)}"`:""}>${label}</a>`;
+    });
   return html.replace(/\uE000(\d+)\uE001/g,(_,index)=>tokens[Number(index)]);
 }
 function splitQuizTableRow(line){
@@ -705,6 +747,26 @@ function quizMarkdownHtml(text,{literalNewlines=true}={}){
   const lines=(literalNewlines?source.replace(/\\n/g,"\n"):source).split("\n");
   const blocks=[];
   let paragraph=[],i=0;
+  function renderMarkdownList(lines,start,indent){
+    const first=lines[start].match(/^(\s*)([-*+]|\d+[.)])\s+(.+)$/);
+    if(!first)return {html:'',next:start};
+    const ordered=/^\d/.test(first[2]),items=[];let index=start;
+    while(index<lines.length){
+      const match=lines[index].match(/^(\s*)([-*+]|\d+[.)])\s+(.+)$/);
+      if(!match||match[1].length<indent||/^\d/.test(match[2])!==ordered)break;
+      if(match[1].length>indent){
+        const nested=renderMarkdownList(lines,index,match[1].length);
+        if(items.length)items[items.length-1]+=nested.html;
+        index=nested.next;continue;
+      }
+      let content=match[3],task='';
+      const taskMatch=content.match(/^\[([ xX])\]\s+(.*)$/);
+      if(taskMatch){task='<input type="checkbox" disabled'+(taskMatch[1].toLowerCase()==='x'?' checked':'')+'> ';content=taskMatch[2]}
+      items.push(`<li>${task}${renderQuizInlineMarkdown(content)}`);
+      index++;
+    }
+    return {html:`<${ordered?'ol':'ul'}>${items.map(item=>item+'</li>').join('')}</${ordered?'ol':'ul'}>`,next:index};
+  }
   const flushParagraph=()=>{
     if(paragraph.length){
       blocks.push(`<p>${paragraph.map(renderQuizInlineMarkdown).join("<br>")}</p>`);
@@ -748,6 +810,12 @@ function quizMarkdownHtml(text,{literalNewlines=true}={}){
       blocks.push(`<div class="quiz-table-scroll" role="region" aria-label="Table" tabindex="0"><table class="quiz-table"><thead><tr>${renderCells(header,'th')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`);
       continue;
     }
+    if(/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)){flushParagraph();blocks.push('<hr>');i++;continue}
+    if(/^>\s?/.test(line)){
+      flushParagraph();const quoted=[];
+      while(i<lines.length&&/^>\s?/.test(lines[i])){quoted.push(lines[i].replace(/^>\s?/,''));i++}
+      blocks.push(`<blockquote>${quizMarkdownHtml(quoted.join('\n'),options)}</blockquote>`);continue;
+    }
     const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
     if(heading){
       flushParagraph();
@@ -755,18 +823,11 @@ function quizMarkdownHtml(text,{literalNewlines=true}={}){
       blocks.push(`<h${level}>${renderQuizInlineMarkdown(heading[2])}</h${level}>`);
       i++;continue;
     }
-    const listItem=trimmed.match(/^([-*+]|\d+[.)])\s+(.+)$/);
-    if(listItem){
+    const listMatch=line.match(/^(\s*)([-*+]|\d+[.)])\s+(.+)$/);
+    if(listMatch){
       flushParagraph();
-      const ordered=/^\d/.test(listItem[1]),items=[];
-      while(i<lines.length){
-        const match=lines[i].trim().match(/^([-*+]|\d+[.)])\s+(.+)$/);
-        if(!match||/^\d/.test(match[1])!==ordered)break;
-        items.push(`<li>${renderQuizInlineMarkdown(match[2])}</li>`);
-        i++;
-      }
-      blocks.push(`<${ordered?"ol":"ul"}>${items.join("")}</${ordered?"ol":"ul"}>`);
-      continue;
+      const rendered=renderMarkdownList(lines,i,listMatch[1].length);
+      blocks.push(rendered.html);i=rendered.next;continue;
     }
     paragraph.push(line);i++;
   }
@@ -778,17 +839,59 @@ function setQuizRichText(element,text,options){
   element.classList.add("quiz-rich-text");
   element.innerHTML=quizMarkdownHtml(text,options);
 }
-function setQuizExplanation(element,text){
+function setQuizExplanation(element,text,editable){
   if(!element)return;
   element.setAttribute("role","region");
   element.setAttribute("aria-labelledby","explanationHeading");
-  element.innerHTML='<div class="explanation-heading"><span class="explanation-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-lightbulb"/></svg></span><h3 id="explanationHeading">Explanation</h3></div>';
+  const heading=document.createElement("div");
+  heading.className="explanation-heading";
+  heading.innerHTML='<span class="explanation-icon" aria-hidden="true"><svg class="ui-icon"><use href="#icon-lightbulb"/></svg></span><h3 id="explanationHeading">Explanation</h3>';
+  if(editable){
+    const actions=document.createElement("div");
+    actions.className="explanation-actions";
+    actions.innerHTML='<button type="button" class="ex-edit-btn" data-ex-action="explanation">edit explanation/note</button>';
+    heading.appendChild(actions);
+  }
+  element.replaceChildren(heading);
   const content=document.createElement("div");
   content.className="explanation-content";
   setQuizRichText(content,formatExplanationText(text));
   element.appendChild(content);
   renderAllQuizMath(element);
 }
+function openExplanationEditor(){
+  const ex=document.getElementById("explanation"),q=questions[current];
+  if(!ex||!q||mode!=="practice")return;
+  const wrap=document.createElement("div");wrap.className="ex-editor";
+  const label=document.createElement("label");label.className="ex-editor-label";label.textContent="edit explanation/note";
+  const input=document.createElement("textarea");input.className="ex-editor-input";input.value=q.explanation||"";input.rows=6;input.placeholder="Ctrl/Cmd+Enter to save";
+  label.appendChild(input);wrap.appendChild(label);
+  const actions=document.createElement("div");actions.className="ex-editor-actions";
+  const save=document.createElement("button");save.type="button";save.className="btn primary";save.textContent="Save";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="btn";cancel.textContent="Cancel";
+  actions.append(save,cancel);wrap.appendChild(actions);
+  ex.querySelectorAll(".explanation-content").forEach(node=>node.hidden=true);
+  const heading=ex.querySelector(".explanation-heading");
+  if(heading)heading.insertAdjacentElement("afterend",wrap);else ex.prepend(wrap);
+  input.focus();input.setSelectionRange(input.value.length,input.value.length);
+  save.addEventListener("click",()=>{
+    q.explanation=input.value.trim();
+    delete q.note;
+    render();saveSession();toast("Explanation/note saved ✓");
+  });
+  input.addEventListener("keydown",event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
+      event.preventDefault();event.stopPropagation();save.click();
+    }
+  });
+  cancel.addEventListener("click",()=>{wrap.remove();ex.querySelectorAll(".explanation-content").forEach(node=>node.hidden=false)});
+}
+document.addEventListener("click",event=>{
+  const button=event.target.closest("#explanation [data-ex-action]");
+  if(!button||mode!=="practice")return;
+  event.preventDefault();
+  openExplanationEditor();
+});
 function renderAllQuizMath(root=document){
   if(!root||typeof renderMathInElement!=="function")return;
   protectQuizCodeAndMath(root);
@@ -1345,7 +1448,7 @@ function render(){
    if(hasAnswer)fb.dataset.result=correct?"correct":"wrong";
    applyVerifiedAnswerStyles(q,answers[current]);
    showPracticeAnswerPanel(q);
-   if(q.explanation){ex.style.display="block";setQuizExplanation(ex,q.explanation)}else ex.style.display="none";
+   ex.style.display="block";setQuizExplanation(ex,q.explanation&&q.note?q.explanation+"\n\n"+q.note:(q.explanation||q.note||""),true);
  }else{fb.textContent="";ex.style.display="none";if(ap)ap.style.display="none";}
  const bookmark=document.getElementById("bookmark");
  bookmark.innerHTML=`<svg class="ui-icon"><use href="#icon-bookmark"/></svg>${reviews.has(current)?"Marked":"Review"}`;
@@ -1423,8 +1526,15 @@ function finishTest(automatic=false){
 }
 
 const deletedSessionIds=new Set();
-function saveSession(){
- if(!questions.length||deletedSessionIds.has(sessionId))return null;
+function saveSession(force){
+ if(force==='new'){
+  if(!questions.length)return null;
+  const sessions=get(K.sessions,[]),item=captureCurrentSession();
+  item.id=id();sessionId=item.id;
+  sessions.unshift(item);put(K.sessions,sessions);recordStudyActivity(item);renderSessions();return item;
+ }
+ 
+  if(!questions.length||deletedSessionIds.has(sessionId))return null;
  const sessions=get(K.sessions,[]),item=captureCurrentSession();sessionId=item.id;
  const old=sessions.find(x=>x.id===item.id);if(old)Object.assign(old,item);else sessions.unshift(item);
  put(K.sessions,sessions);recordStudyActivity(item);renderSessions();return item;
@@ -1588,10 +1698,10 @@ function openDetailedResults(result){
  document.getElementById("resultWrong").textContent=result.wrong;
  document.getElementById("resultSkipped").textContent=result.unanswered;
  const status=document.getElementById("resultStatus");
- const label=result.percent>=80?"🏆 Excellent":result.percent>=60?"✨ Good Progress":"💪 Needs Improvement";
+ const label=result.percent>=80?"Excellent":result.percent>=60?"Good progress":"Needs improvement";
  status.textContent=label;status.className="result-status"+(result.percent>=80?" good":"");
  document.getElementById("resultProgressBar").style.width=Math.min(100,Math.max(0,result.percent))+"%";
- document.getElementById("resultTime").textContent=`◷ Time taken: ${result.timeTaken||0}s`;
+ document.getElementById("resultTime").textContent=`${result.timeTaken||0}s taken`;
  renderResultSections(result);
  renderResultQuestions();
  const advice=result.percent>=80
@@ -1599,8 +1709,8 @@ function openDetailedResults(result){
    :result.percent>=60
    ?"You have a usable foundation. Review the questions you missed and convert each mistake into a small CBQ."
    :"Go back to concept breakdown. Practice the reasoning steps before attempting another timed test.";
- document.getElementById("resultInsight").textContent=advice;
- document.getElementById("resultNextStep").textContent=result.unanswered
+ const insight=document.getElementById("resultInsight");if(insight)insight.textContent=advice;
+ const nextStep=document.getElementById("resultNextStep");if(nextStep)nextStep.textContent=result.unanswered
    ?`You left ${result.unanswered} question${result.unanswered>1?"s":""} unanswered. Try completing every question in Practice Mode before the next timed attempt.`
    :"Retake this quiz after reviewing the explanations, then compare your score and accuracy.";
  showView("testResults");
@@ -1680,7 +1790,15 @@ function optionsHtml(q){
    return q.options.map((o,i)=>`${i+1}. ${esc(o)}`).join("<br>");
  }
  if(q.type==="fill_blank")return `<div>Accepted: ${correctValueText(q)}</div>`;
- return (q.options||[]).map((o,i)=>`${String.fromCharCode(65+i)}. ${esc(o)}`).join("<br>");
+ return (q.options||[]).map((o,i)=>`${String.fromCharCode(65+i)}. <span class="result-option-text">${esc(o)}</span>`).join("<br>");
+}
+function saveResultFlashcard(button,index){
+  const ok=Flashcards.saveQuestion(lastResultSnapshot.questions[index],lastResultSnapshot.name);
+  if(!ok)return;
+  const label=button.querySelector(".save-flashcard-label");
+  button.classList.add("is-saved");if(label)label.textContent="Saved";
+  clearTimeout(button._savedTimer);
+  button._savedTimer=setTimeout(()=>{button.classList.remove("is-saved");if(label)label.textContent="Save"},1600);
 }
 function renderResultQuestions(){
  if(!lastResultSnapshot)return;
@@ -1708,20 +1826,27 @@ function renderResultQuestions(){
      <div>
        <div class="result-qmeta">SECTION ${esc(q.section||"GENERAL")} <span style="margin-left:5px">· ${status==="correct"?"✓ Correct +"+q.marks:status==="wrong"?"× Wrong":"Skipped"}</span>${isReview?'<span class="result-mark" aria-label="Marked for review">⚑ Marked for review</span>':""}</div>
        <div class="result-qtext">${esc(q.text)}</div>
-       <div class="result-review-meta">Type: <strong>${esc(q.type||"mcq")}</strong> Â· Marks: <strong>${status==="correct"?"+"+Number(q.marks||0):status==="wrong"?"-"+Number(q.negativeMarks||0):"0"}</strong></div>
-       <div class="result-answer">Your answer: <strong>${selected}</strong>${status!=="correct"?` · Correct: <strong>${correct}</strong>`:""}</div>
+              <div class="result-answer">Your answer: <strong>${selected}</strong>${status!=="correct"?` · Correct: <strong>${correct}</strong>`:""}</div>
        <div class="result-detail">
          ${q.image?`<img class="result-question-image" src="${esc(q.image)}" alt="Question image">`:""}
          <strong>Options / Items</strong>
          <div style="margin-top:5px">${optionsHtml(q)}</div>
-         ${q.explanation?`<div class="result-explanation"><strong><svg class="ui-icon"><use href="#icon-lightbulb"/></svg> Explanation</strong><br>${esc(q.explanation)}</div>`:""}
-         <button class="btn save-flashcard" title="Save this question as a flashcard (F)" onclick="event.stopPropagation();Flashcards.saveQuestion(lastResultSnapshot.questions[${q.index}],lastResultSnapshot.name)"><svg class="ui-icon"><use href="#icon-bookmark"/></svg>Save flashcard <kbd>F</kbd></button>
+         ${q.explanation?`<div class="result-explanation"><strong><svg class="ui-icon"><use href="#icon-lightbulb"/></svg> Explanation</strong><br><span class="result-explanation-text">${esc(q.explanation)}</span></div>`:""}
+         <button class="btn save-flashcard" title="Save this question as a flashcard (F)" onclick="event.stopPropagation();saveResultFlashcard(this,${q.index})"><svg class="ui-icon"><use href="#icon-bookmark"/></svg><span class="save-flashcard-label">Save</span> <kbd>F</kbd></button>
        </div>
      </div>
-     <div class="result-status-icon">${status==="correct"?"✓":status==="wrong"?"×":"−"}</div>
+     
    </div>`;
  }).join(""):'<div class="empty">No questions match this filter.</div>';
- renderAllQuizMath(el);
+ el.querySelectorAll(".result-question").forEach(row=>{
+    const q=result.questions[Number(row.dataset.questionIndex)];
+    if(!q)return;
+    setQuizRichText(row.querySelector(".result-qtext"),q.text||"");
+    setQuizRichText(row.querySelector(".result-explanation-text"),q.explanation||"");
+    const options=q.options||[];
+    row.querySelectorAll(".result-option-text").forEach((node,i)=>{if(options[i]!==undefined)node.innerHTML=renderQuizInlineMarkdown(String(options[i]))});
+  });
+  renderAllQuizMath(el);
 }
 function selectResultQuestion(row){
  document.querySelectorAll("#resultQuestions .keyboard-current").forEach(item=>item.classList.remove("keyboard-current"));
@@ -2602,6 +2727,7 @@ function flashKey(key){
 }
 
 setInterval(()=>{
+  
   if(!timerState || !timerState.running || examFinished)return;
   if(mode==="practice"){
     // Practice timer logic removed, but keeping the block in case of future extensions
@@ -2619,8 +2745,8 @@ setInterval(()=>{
 window.addEventListener("beforeunload",saveSession);
 
 QuizStorage.ready.then(()=>{
- settings=loadSettings();initPromptLibrary();applySettings();timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;updateTimerUI();render();renderSessions();renderDashboard();renderPlans();renderHome();renderTodos();QuizStorage.updatePanel();
- StudySuggestions.show();
+ settings=loadSettings();mode=settings.defaultMode||"exam";initPromptLibrary();applySettings();timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;updateTimerUI();render();renderSessions();renderDashboard();renderPlans();renderHome();renderTodos();QuizStorage.updatePanel();
+ const openSession=new URLSearchParams(location.search).get('session');if(openSession)restoreSession(openSession);else StudySuggestions.show();
 });
 window.addEventListener("quizflow-library-change",event=>{
  if(event.detail.keys.includes(K.sessions)&&sessionId){clearTimeout(saveTimer);deletedSessionIds.add(sessionId);timerState.running=false;toast("This session changed in another tab. Reopen it from Continue studying before editing.")}

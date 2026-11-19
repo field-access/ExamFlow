@@ -1,6 +1,8 @@
 #toast{pointer-events:none}
 #toast.study-suggestions.show{pointer-events:auto}
-#toast.study-suggestions{width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;right:20px;bottom:max(20px,env(safe-area-inset-bottom));padding:16px 18px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 36px #0002;font:inherit}
+/* Dark color schemes define --surface with alpha, so layer it over an opaque
+   base to keep the plan/suggestion reminder readable instead of see-through. */
+#toast.study-suggestions{width:min(390px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;right:20px;bottom:max(20px,env(safe-area-inset-bottom));padding:16px 18px;color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 36px #0002;font:inherit;background-color:var(--bg);background-image:linear-gradient(var(--surface),var(--surface))}
 #toast .suggestion-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
 #toast .suggestion-heading>strong{font-size:14px;font-weight:600}
 #toast .suggestion-heading>button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:22px;cursor:pointer;min-width:30px;min-height:30px;border-radius:6px}

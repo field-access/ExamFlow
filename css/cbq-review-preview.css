@@ -19,7 +19,7 @@
 body #cbqPreviewDialog.cbq-preview-dialog .fc-face { border:0!important; border-radius:0; box-shadow:none!important; background:var(--surface)!important; padding:20px 2px; }
 body #cbqPreviewDialog .cbq-preview-navigation > .btn:not(.primary),body #cbqPreviewDialog #cbqPreviewClose { background:transparent!important; border-color:transparent!important; box-shadow:none!important; }
 .cbq-preview-navigation #cbqPreviewFlip { min-width:160px; }
-.cbq-preview-dialog .fc-face { padding:28px; min-height:250px; gap:14px; line-height:1.7; font-size:18px; }
+.cbq-preview-dialog .fc-face { padding:28px; min-height:250px; gap:14px; line-height:1.7; font-size:calc(18px*var(--question-text-scale,1))!important; }
 .cbq-preview-dialog .fc-face p { margin:0 0 12px; }
 .cbq-preview-dialog .fc-face p:last-child { margin-bottom:0; }
 .cbq-preview-dialog img { max-width:100%; max-height:300px; object-fit:contain; align-self:center; }

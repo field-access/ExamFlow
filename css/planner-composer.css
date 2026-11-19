@@ -1,0 +1,43 @@
+/* Plan-a-quiz dialog: a quiet, focused panel instead of a bare dialog. */
+dialog.planner-composer{
+  box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:min(88vh,760px);
+  padding:0;margin:auto;border:1px solid var(--line);border-radius:18px;
+  background:var(--surface);color:var(--text);box-shadow:var(--ux-shadow-md);
+  overflow:auto
+}
+dialog.planner-composer::backdrop{background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(4px)}
+#planComposer .planner-paste-card{
+  position:static;padding:22px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible
+}
+#planComposer .planner-paste-card::before{display:none}
+#planComposer .quick-plan-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
+#planComposer .quick-plan-head h2,#planComposer .quick-plan-head h3{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+#planComposer .composer-hint{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+#planComposer .composer-close{
+  display:grid;place-items:center;flex:none;width:32px;height:32px;min-height:32px;
+  padding:0;border-color:transparent;background:transparent;color:var(--muted);font-size:20px;line-height:1
+}
+#planComposer .composer-close:hover{border-color:var(--line);background:var(--surface2);color:var(--text)}
+#planComposer .planner-input-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px
+}
+#planComposer .planner-input-heading label{font-size:12px;font-weight:600;color:var(--muted)}
+#planComposer .planner-input-heading .btn{min-height:32px;padding:6px 11px;font-size:12px}
+#planComposer .quick-plan-input{
+  box-sizing:border-box;width:100%;min-height:clamp(180px,32vh,260px)!important;
+  margin:0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface2);color:var(--text);
+  font:13px/1.6 ui-monospace,"Fira Code",monospace;resize:vertical;outline:none
+}
+#planComposer .quick-plan-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent)}
+#planComposer .paste-status{margin-top:8px;text-align:left}
+#planComposer .quick-plan-foot{
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  margin-top:16px;padding-top:14px;border-top:1px solid var(--line)
+}
+#planComposer .quick-plan-foot .btn{min-height:38px;padding:8px 14px}
+@media(max-width:520px){
+  dialog.planner-composer{width:calc(100vw - 20px)}
+  #planComposer .planner-paste-card{padding:18px}
+  #planComposer .quick-plan-foot .btn{flex:1 1 0}
+}

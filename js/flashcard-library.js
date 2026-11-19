@@ -21,7 +21,7 @@ window.FlashcardLibrary=(()=>{
    const key=dayKey(new Date(month.getFullYear(),month.getMonth(),day).getTime()),count=counts.get(key)||0;
    grid+='<button type="button" data-fc-date="'+key+'" class="'+(count?'has-decks ':'')+(key===selected?'is-selected ':'')+(key===today?'is-today':'')+'" aria-pressed="'+(key===selected)+'" aria-label="'+esc(dayLabel(key)+', '+count+' saved '+(count===1?'deck':'decks'))+'" title="'+count+' saved '+(count===1?'deck':'decks')+'">'+day+'</button>';
   }
-  return '<div class="fc-month-nav"><button type="button" class="btn" data-fc-month="-1" aria-label="Previous month">‹</button><strong>'+esc(month.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'</strong><button type="button" class="btn" data-fc-month="1" aria-label="Next month">›</button></div><div class="fc-calendar-weekdays">'+['M','T','W','T','F','S','S'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="fc-calendar-days">'+grid+'</div><label for="fcDateJump">Go to date</label><input id="fcDateJump" type="date" value="'+selected+'"><button type="button" class="btn fc-all-dates" data-fc-all-dates>All dates</button>'+(selected?'<p class="fc-selected-date" role="status">'+esc(dayLabel(selected))+'</p>':'');
+  return '<div class="fc-month-nav"><button type="button" class="btn" data-fc-month="-1" aria-label="Previous month">‹</button><strong>'+esc(month.toLocaleDateString(undefined,{month:'long',year:'numeric'}))+'</strong><button type="button" class="btn" data-fc-month="1" aria-label="Next month">›</button></div><div class="fc-calendar-weekdays">'+['M','T','W','T','F','S','S'].map(d=>'<span>'+d+'</span>').join('')+'</div><div class="fc-calendar-days">'+grid+'</div><label for="fcDateJump">Go to date</label><input id="fcDateJump" type="date" value="'+selected+'"><div class="fc-date-actions"><button type="button" class="btn fc-today'+(selected===today?' is-active':'')+'" data-fc-today>Today</button><button type="button" class="btn fc-all-dates" data-fc-all-dates>All dates</button></div>'+(selected?'<p class="fc-selected-date" role="status">'+esc(dayLabel(selected))+'</p>':'');
  }
  function render(decks,card){
   document.getElementById('fcDateIndex').innerHTML=calendar(decks.filter(d=>saved(d)===(collection==='reviews')));
@@ -35,11 +35,15 @@ window.FlashcardLibrary=(()=>{
  }
  const refresh=()=>window.Flashcards?.renderLibrary();
  document.addEventListener('click',event=>{
-  const date=event.target.closest('[data-fc-date]'),nav=event.target.closest('[data-fc-month]'),all=event.target.closest('[data-fc-all-dates]');
+  const date=event.target.closest('[data-fc-date]'),nav=event.target.closest('[data-fc-month]'),all=event.target.closest('[data-fc-all-dates]'),todayButton=event.target.closest('[data-fc-today]');
   const switcher=event.target.closest('[data-fc-collection]');
   if(switcher){collection=switcher.dataset.fcCollection;selected='';refresh();switcher.focus({preventScroll:true})}
   else if(date){selected=selected===date.dataset.fcDate?'':date.dataset.fcDate;refresh();document.querySelector('[data-fc-date="'+date.dataset.fcDate+'"]')?.focus({preventScroll:true})}
   else if(nav){month=new Date(month.getFullYear(),month.getMonth()+Number(nav.dataset.fcMonth),1);refresh();document.querySelector('[data-fc-month="'+nav.dataset.fcMonth+'"]')?.focus({preventScroll:true})}
+  else if(todayButton){
+    const today=new Date();selected=dayKey(today.getTime());month=new Date(today.getFullYear(),today.getMonth(),1);
+    refresh();document.querySelector('[data-fc-today]')?.focus({preventScroll:true});
+  }
   else if(all){selected='';refresh();document.querySelector('[data-fc-all-dates]')?.focus({preventScroll:true})}
  });
  document.addEventListener('change',event=>{

@@ -47,3 +47,33 @@ body #examView #explanation .explanation-content {
   #examView #explanation .explanation-heading { margin-bottom:14px; }
   body #examView #explanation .explanation-content { font-size:calc(15px * var(--question-text-scale,1))!important; line-height:1.75!important; }
 }
+
+/* Practice-only explanation/note editing. */
+#examView #explanation .explanation-actions{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+#examView #explanation .ex-edit-btn{
+  border:1px solid color-mix(in srgb,var(--primary) 32%,var(--line));
+  border-radius:8px;padding:6px 10px;background:var(--surface2);
+  color:var(--primary);font:600 12px/1.4 var(--exam-font,"Inter",sans-serif);cursor:pointer
+}
+#examView #explanation .ex-edit-btn:hover{background:color-mix(in srgb,var(--primary) 12%,var(--surface))}
+#examView #explanation .ex-editor{display:flex;flex-direction:column;gap:10px;margin:14px 0 2px}
+#examView #explanation .ex-editor-label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font:600 12px/1.4 var(--exam-font,"Inter",sans-serif)}
+#examView #explanation .ex-editor-input{
+  box-sizing:border-box;width:100%;min-height:130px;resize:vertical;padding:11px 12px;
+  border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);
+  font:400 14px/1.6 var(--exam-font,"Inter",sans-serif);outline:none
+}
+#examView #explanation .ex-editor-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent)}
+#examView #explanation .ex-editor-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#examView #explanation .ex-editor-actions .btn{min-height:34px;padding:6px 12px;font-size:12px}
+
+/* Full markdown surface in explanations. */
+#examView #explanation .explanation-content blockquote{margin:1em 0;padding:.5em 0 .5em 14px;border-left:3px solid var(--primary);color:var(--muted)}
+#examView #explanation .explanation-content blockquote p{margin:0}
+#examView #explanation .explanation-content hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+#examView #explanation .explanation-content a{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
+#examView #explanation .explanation-content img{display:block;max-width:100%;height:auto;margin:.8em 0;border-radius:10px}
+#examView #explanation .explanation-content :is(ul,ol){margin:.7em 0;padding-left:1.5em}
+#examView #explanation .explanation-content li{margin:.35em 0}
+#examView #explanation .explanation-content ul:has(> li > input[type=checkbox]){list-style:none;padding-left:0}
+#examView #explanation .explanation-content li>input[type=checkbox]{margin-right:7px;accent-color:var(--primary)}
