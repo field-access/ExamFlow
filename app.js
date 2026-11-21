@@ -896,6 +896,41 @@ document.addEventListener("click",event=>{
   event.preventDefault();
   openExplanationEditor();
 });
+function closeQuestionOptions(){document.querySelector('#examView .question-options')?.removeAttribute('open')}
+function openQuestionEditor(){
+  if(!questions.length||examFinished)return;
+  const target=document.getElementById("questionText");
+  if(!target||target.querySelector(".question-editor"))return;
+  const q=questions[current];
+  const wrap=document.createElement("div");wrap.className="question-editor";
+  const label=document.createElement("label");label.className="ex-editor-label";
+  label.textContent="Edit question text (markdown supported)";
+  const input=document.createElement("textarea");input.className="ex-editor-input";input.rows=8;
+  input.value=q.text||"";input.placeholder="Ctrl/Cmd+Enter to save · Markdown + LaTeX";
+  label.appendChild(input);wrap.appendChild(label);
+  const hint=document.createElement("small");hint.className="question-editor-hint";
+  hint.textContent="Supports headings, lists, tables, code blocks, links, images, quotes and $LaTeX$.";
+  wrap.appendChild(hint);
+  const actions=document.createElement("div");actions.className="ex-editor-actions";
+  const save=document.createElement("button");save.type="button";save.className="btn primary";save.textContent="Save";
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="btn";cancel.textContent="Cancel";
+  actions.append(save,cancel);wrap.appendChild(actions);
+  target.textContent="";target.appendChild(wrap);
+  input.focus();input.setSelectionRange(input.value.length,input.value.length);
+  const close=()=>render();
+  save.addEventListener("click",()=>{
+    q.text=input.value.trim();
+    close();saveSession();toast("Question text saved ✓");
+  });
+  input.addEventListener("keydown",event=>{
+    if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
+      event.preventDefault();event.stopPropagation();save.click();
+    }else if(event.key==="Escape"){
+      event.preventDefault();event.stopPropagation();close();
+    }
+  });
+  cancel.addEventListener("click",close);
+}
 function renderAllQuizMath(root=document){
   if(!root||typeof renderMathInElement!=="function")return;
   protectQuizCodeAndMath(root);

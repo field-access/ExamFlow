@@ -21,13 +21,13 @@
 <link rel="stylesheet" href="css/glow.css">
 <link rel="stylesheet" href="css/flashcards.css?v=7">
 <link rel="stylesheet" href="css/exam-focus.css?v=7">
-<link rel="stylesheet" href="css/exam-explanation.css?v=5">
+<link rel="stylesheet" href="css/exam-explanation.css?v=6">
 <link rel="stylesheet" href="css/cbq-review-preview.css?v=2">
 <link rel="stylesheet" href="css/study-accent.css?v=3">
 <link rel="stylesheet" href="css/theme-picker.css?v=2">
 <link rel="stylesheet" href="css/home-focus.css">
 <link rel="stylesheet" href="css/library-storage.css">
-<link rel="stylesheet" href="css/plan-review.css">
+<link rel="stylesheet" href="css/plan-review.css?v=4">
 <link rel="stylesheet" href="css/study-suggestions.css">
 <link rel="stylesheet" href="css/import-cards.css">
 <link rel="stylesheet" href="css/theme-awareness.css?v=3">
@@ -251,7 +251,7 @@
       <button class="modebtn" type="button" onclick="redirectQuestionToChatGPT()" title="Open this question in ChatGPT (G)"><svg class="ui-icon"><use href="#icon-external"/></svg>ChatGPT</button>
       <button id="copyQuestionBtn" class="modebtn copy-question-btn" type="button" onclick="copyCurrentQuestion()" title="Copy the question, answer and explanation (C)"><svg class="ui-icon"><use href="#icon-copy"/></svg>Copy question</button>
       <button class="modebtn" type="button" onclick="clearAnswer()" title="Clear your answer (Delete)">Clear answer</button>
-      <details class="question-options"><summary class="modebtn" aria-label="Question options">⋯</summary><button id="deleteQuestionBtn" class="btn" type="button" onclick="deleteCurrentQuestion()">Delete question</button></details>
+      <details class="question-options"><summary class="modebtn" aria-label="Question options">⋯</summary><div class="question-options-menu"><button id="editQuestionBtn" class="btn" type="button" onclick="closeQuestionOptions();openQuestionEditor()">Edit question text</button><button id="deleteQuestionBtn" class="btn" type="button" onclick="closeQuestionOptions();deleteCurrentQuestion()">Delete question</button></div></details>
     </div>
   </div>
   <div id="questionText" class="question-prompt quiz-rich-text" role="heading" aria-level="2">Paste a quiz JSON to start.</div>
@@ -647,6 +647,6 @@
 <script src="js/plan-review-queue.js"></script>
 <script src="js/planner-ui.js"></script>
 <script src="js/study-suggestions.js"></script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
