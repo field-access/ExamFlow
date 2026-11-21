@@ -40,7 +40,7 @@ body #examView #explanation .explanation-content {
 #examView #explanation .explanation-content li { padding-left:.35em; }
 #examView #explanation .explanation-content li + li { margin-top:.55em; }
 #examView #explanation .explanation-content li::marker { color:var(--primary); font-weight:600; }
-#examView #explanation .quiz-code-block { margin:1em 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface2); font-size:.85em; line-height:1.7; white-space:pre; overflow-x:auto; }
+#examView #explanation .quiz-code-block { margin:1em 0; padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:var(--surface2); font-size:calc(15px * var(--question-text-scale,1))!important; line-height:1.7; white-space:pre; overflow-x:auto; }
 #examView #explanation .katex-display { max-width:100%; box-sizing:border-box; margin:1em 0; padding:12px 14px; border-radius:10px; background:color-mix(in srgb,var(--primary) 3%,var(--surface2)); overflow-x:auto; overflow-y:hidden; }
 @media(max-width:600px) {
   body #examView #explanation { margin-top:16px!important; padding:18px!important; border-radius:14px!important; }

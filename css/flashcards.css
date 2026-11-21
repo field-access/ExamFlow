@@ -142,7 +142,7 @@ body:has(#flashcardsView.active) { background: var(--bg); }
 .fc-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 20px 0; }
 .fc-badge { font-size: 13px; color: var(--muted); }
 .fc-editor textarea { min-height: 130px; resize: vertical; margin-bottom: 16px; }
-#flashcardsView .quiz-code-block { max-width: 100%; overflow-x: auto; font-size: 14px; }
+#flashcardsView .quiz-code-block { max-width: 100%; overflow-x: auto; font-size: calc(15px * var(--question-text-scale,1)); }
 #flashcardsView .katex-display { overflow-x: auto; overflow-y: hidden; }
 #flashcardsView :is(.fc-front,.fc-back-content,.fc-preview-card) { max-width: 100%; }
 #flashcardsView :is(.fc-front,.fc-back-content,.fc-preview-card) img { display: block; max-width: 100%; height: auto; }

@@ -862,6 +862,8 @@ function setQuizExplanation(element,text,editable){
 function openExplanationEditor(){
   const ex=document.getElementById("explanation"),q=questions[current];
   if(!ex||!q||mode!=="practice")return;
+  const existing=ex.querySelector(".ex-editor");
+  if(existing){existing.querySelector(".ex-editor-input")?.focus({preventScroll:true});return}
   const wrap=document.createElement("div");wrap.className="ex-editor";
   const label=document.createElement("label");label.className="ex-editor-label";label.textContent="edit explanation/note";
   const input=document.createElement("textarea");input.className="ex-editor-input";input.value=q.explanation||"";input.rows=6;input.placeholder="Ctrl/Cmd+Enter to save";
@@ -882,6 +884,8 @@ function openExplanationEditor(){
   input.addEventListener("keydown",event=>{
     if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
       event.preventDefault();event.stopPropagation();save.click();
+    }else if(event.key==="Escape"){
+      event.preventDefault();event.stopPropagation();cancel.click();
     }
   });
   cancel.addEventListener("click",()=>{wrap.remove();ex.querySelectorAll(".explanation-content").forEach(node=>node.hidden=false)});

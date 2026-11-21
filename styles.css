@@ -1039,7 +1039,7 @@ body.practice-active .practice-answer-btn{display:inline-flex}
  display:block;margin:12px 0;padding:13px 15px;overflow-x:auto;
  border:1px solid var(--line);border-radius:10px;
  background:var(--surface-2,#f5f6f8);color:var(--text);
- font:400 13px/1.6 "Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+ font:400 calc(15px * var(--question-text-scale,1))/1.6 "Cascadia Code","SFMono-Regular",Consolas,"Liberation Mono",monospace;
  white-space:pre;tab-size:2;
 }
 .quiz-code-block code{font:inherit;white-space:inherit}
@@ -4388,6 +4388,6 @@ input:focus, textarea:focus, select:focus {
 #testResultsView .result-explanation-text.quiz-rich-text > :last-child{margin-bottom:0}
 #testResultsView .result-option-text.quiz-rich-text p{margin:0}
 #testResultsView .result-qtext .quiz-code-block,
-#testResultsView .result-explanation-text .quiz-code-block{margin:.5em 0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font-size:.9em;white-space:pre;overflow-x:auto}
+#testResultsView .result-explanation-text .quiz-code-block{margin:.5em 0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font-size:calc(15px * var(--question-text-scale,1));white-space:pre;overflow-x:auto}
 #testResultsView .result-qtext .katex-display,
 #testResultsView .result-explanation-text .katex-display{max-width:100%;overflow-x:auto}

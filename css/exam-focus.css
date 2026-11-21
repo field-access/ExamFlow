@@ -1,10 +1,20 @@
-/* Mobile quiz header: keep the quiz title instead of dropping it. */
+/* Quiz header: the base stylesheet sets header flex-wrap:wrap, which drops
+   a long quiz title onto its own row. Keep the exam bar on one line at every
+   width and truncate the title with an ellipsis when space is tight. */
+body.exam-active header{flex-wrap:nowrap!important}
+body.exam-active header .global-exam-title{
+  min-width:0;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
 @media(max-width:600px){
-  body.exam-active header .global-exam-title{
-    display:block!important;flex:1 1 auto!important;min-width:0;
-    margin:0 4px!important;text-align:center;
-    font-size:12px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  body.exam-active header{
+    flex-direction:row!important;height:40px;min-height:40px
   }
+  body.exam-active header .global-exam-title{
+    flex:1 1 0%!important;margin:0 4px!important;text-align:center;
+    font-size:12px!important;line-height:1.2!important
+  }
+  body.exam-active header .global-exam-controls{flex:0 0 auto!important}
 }
 
 /* Quiz options follow the font and text-size chosen in Settings. */
