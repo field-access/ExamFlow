@@ -118,7 +118,7 @@ async function importPromptLibrary(event){
 async function initPromptLibrary(){
  let defaults={version:1,activeId:null,prompts:[]};
  try{
-  const responses=await Promise.all([fetch('original-prompts.json'),fetch('seed-prompts.json')]);
+  const responses=await Promise.all([fetch('original-prompts.json?v=2'),fetch('seed-prompts.json?v=2')]);
   if(responses.some(r=>!r.ok))throw Error('Prompt files unavailable');
   const [originals,seeds]=await Promise.all(responses.map(r=>r.json()));
   originalPrompts.clear();for(const p of validPromptLibrary(originals).prompts)originalPrompts.set(p.id,p);
@@ -148,9 +148,15 @@ async function initPromptLibrary(){
    const migrating=!saved.prompts.some(p=>p.id==='original-cbq');
    for(const p of defaults.prompts.filter(promptRole))if(!saved.prompts.some(item=>item.id===p.id))saved.prompts.push({...p,text:migrating&&p.id==='original-cbq'?(settings.seedPrompt||legacy?.text||p.text):p.text});
    promptLibrary=saved;
+    if(settings.cbqPromptVersion!==2){
+      const p=saved.prompts.find(item=>item.id==='original-cbq');
+      const fresh=originalPrompts.get('original-cbq');
+      if(p&&fresh&&/astra prompt|Concept Breakdown Quiz \(CBQ\) using the ExamFlow schema/i.test(p.text))p.text=fresh.text;
+      settings.cbqPromptVersion=2;put(K.settings,settings);
+    }
    for(const [key,draft] of Object.entries(backup.drafts||{}))if(saved.prompts.some(p=>p.id===key)&&typeof draft?.text==='string'&&typeof draft?.name==='string')promptDrafts.set(key,draft);
   }
  }catch{}
- if(!backup&&settings.seedPrompt){const p=promptLibrary.prompts.find(p=>p.id==='original-cbq');if(p)p.text=settings.seedPrompt}
+ if(!backup&&settings.seedPrompt&&settings.cbqPromptVersion!==2){const p=promptLibrary.prompts.find(p=>p.id==='original-cbq');if(p)p.text=settings.seedPrompt}
  renderPromptSettings();
 }
