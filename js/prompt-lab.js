@@ -118,7 +118,7 @@ async function importPromptLibrary(event){
 async function initPromptLibrary(){
  let defaults={version:1,activeId:null,prompts:[]};
  try{
-  const responses=await Promise.all([fetch('original-prompts.json?v=2'),fetch('seed-prompts.json?v=2')]);
+  const responses=await Promise.all([fetch('original-prompts.json?v=4'),fetch('seed-prompts.json?v=4')]);
   if(responses.some(r=>!r.ok))throw Error('Prompt files unavailable');
   const [originals,seeds]=await Promise.all(responses.map(r=>r.json()));
   originalPrompts.clear();for(const p of validPromptLibrary(originals).prompts)originalPrompts.set(p.id,p);
