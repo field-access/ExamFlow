@@ -1,0 +1,140 @@
+/* Neo-maximalist home / library layer: bold outlines, hard offset shadows,
+   expressive type and subject color blocks. All colors follow the active theme. */
+
+#homeView .dashboard{margin-top:22px}
+#homeView .home-hero .hero-copy h1{
+  font-weight:800!important;letter-spacing:-.045em!important;
+  line-height:1.06!important
+}
+#homeView .hero-copy::before{
+  content:"";display:block;width:52px;height:6px;margin-bottom:14px;border-radius:3px;
+  background:linear-gradient(90deg,var(--primary),var(--primary2),var(--warn))
+}
+
+#homeView .card{
+  border:2px solid var(--line)!important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--primary) 18%,var(--line))!important;
+  transition:transform .16s ease,box-shadow .16s ease
+}
+#homeView .home-continue-panel{border-width:2px}
+#homeView .home-continue-panel .panel-heading h3{
+  font-size:22px;font-weight:800;letter-spacing:-.03em
+}
+
+/* Search: chunky tabs, high-contrast field, bold filter disclosure. */
+.study-search-row input{
+  border:2px solid var(--line);font-weight:500;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 12%,transparent)
+}
+.study-search-row input:focus{
+  border-color:var(--primary);
+  box-shadow:4px 4px 0 color-mix(in srgb,var(--primary) 28%,transparent)
+}
+.study-tab{border:2px solid var(--line);font-weight:700}
+.study-tab.active{
+  border-color:var(--primary);background:var(--primary);color:var(--on-primary);
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--primary2) 45%,transparent)
+}
+.study-filters{border:2px solid var(--line);box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 12%,transparent)}
+.study-filters summary{font-weight:700;color:var(--text)}
+.study-chip{border:2px solid var(--line);font-weight:700}
+.study-chip.active{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+/* Subject groups: vivid color bar and solid block header. */
+.study-group{padding-left:14px;border-left:5px solid var(--subject-color,var(--primary))}
+.study-group-head{
+  padding:0 8px 0 12px;margin-bottom:10px;border:2px solid var(--subject-color,var(--primary));
+  border-radius:10px;background:color-mix(in srgb,var(--subject-color,var(--primary)) 12%,var(--surface));
+  color:var(--text);font-weight:800;letter-spacing:-.01em
+}
+.study-group-toggle{padding:8px 0;font-weight:800;letter-spacing:-.01em}
+.study-group-head span:last-child{
+  padding:2px 8px;border-radius:99px;background:var(--subject-color,var(--primary));color:#fff;font-weight:700
+}
+.study-group-head .study-subject-dot{width:10px;height:10px;margin-right:9px}
+
+/* Cards: expressive borders, hard offset shadow, hover lift. */
+.study-session-card{
+  border:2px solid var(--line);border-radius:12px;
+  box-shadow:4px 4px 0 color-mix(in srgb,var(--primary) 14%,var(--line))
+}
+.study-session-card:hover{
+  transform:translate(-2px,-2px);
+  box-shadow:6px 6px 0 color-mix(in srgb,var(--primary) 26%,var(--line))
+}
+.study-session-card h4{font-weight:750;letter-spacing:-.015em}
+.study-card-meta>span{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--subject-color,var(--primary)) 40%,var(--line));
+  background:color-mix(in srgb,var(--subject-color,var(--primary)) 10%,var(--surface));
+  font-weight:700;font-size:11px
+}
+.study-card-meta>span .study-subject-dot{margin-right:2px}
+.study-card-footer .btn{
+  border:2px solid var(--primary);font-weight:700;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 24%,transparent)
+}
+.study-card-footer .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 color-mix(in srgb,var(--primary) 34%,transparent)}
+.study-progress{height:7px;border:1px solid var(--line)}
+.study-progress i{background:linear-gradient(90deg,var(--primary),var(--primary2),var(--warn))}
+.study-more .btn{border:2px solid var(--line);font-weight:700;box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 18%,transparent)}
+
+/* Neo-maximalist notifications: thick frame, hard offset shadow, bold type. */
+#toast{
+  box-sizing:border-box;max-width:min(420px,calc(100vw - 28px));
+  padding:11px 15px;border:2px solid var(--text)!important;border-radius:10px!important;
+  background:color-mix(in srgb,var(--primary) 10%,var(--surface))!important;
+  color:var(--text)!important;
+  font:700 13px/1.45 "DM Sans",var(--exam-font,sans-serif)!important;
+  box-shadow:5px 5px 0 var(--primary)!important;
+  transform:translate(-2px,-2px)
+}
+#toast.show{transform:none}
+/* Correct / Incorrect answer notification — neo-maximal in every theme. */
+#toast.answer-toast{
+  display:flex;align-items:center;gap:12px;
+  width:min(380px,calc(100vw - 28px));
+  padding:12px 16px;
+  border:2px solid var(--good)!important;border-radius:11px!important;
+  background-color:var(--bg)!important;
+  background-image:linear-gradient(color-mix(in srgb,var(--good) 12%,var(--surface)),color-mix(in srgb,var(--good) 12%,var(--surface)))!important;
+  color:var(--text)!important;
+  font:inherit!important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--good) 42%,transparent)!important
+}
+#toast.answer-toast[data-result="wrong"]{
+  border-color:var(--bad)!important;
+  background-image:linear-gradient(color-mix(in srgb,var(--bad) 12%,var(--surface)),color-mix(in srgb,var(--bad) 12%,var(--surface)))!important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--bad) 42%,transparent)!important
+}
+#toast .answer-toast-icon{
+  flex:0 0 auto;display:grid;place-items:center;width:34px;height:34px;
+  border:2px solid var(--good);border-radius:9px;
+  background:var(--good);color:#fff;font-size:18px;font-weight:900;line-height:1;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--good) 45%,transparent)
+}
+#toast.answer-toast[data-result="wrong"] .answer-toast-icon{
+  border-color:var(--bad);background:var(--bad);
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--bad) 45%,transparent)
+}
+#toast .answer-toast-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+#toast .answer-toast-body strong{font:900 15px/1.2 "DM Sans",var(--exam-font,sans-serif);letter-spacing:-.01em;color:var(--text)}
+#toast.answer-toast[data-result="correct"] .answer-toast-body strong{color:var(--good)}
+#toast.answer-toast[data-result="wrong"] .answer-toast-body strong{color:var(--bad)}
+#toast .answer-toast-body small{font:600 12px/1.4 "DM Sans",sans-serif;color:var(--muted)}
+#toast.study-suggestions{
+  border-width:2px!important;border-color:var(--primary)!important;
+  background-color:var(--bg)!important;
+  background-image:linear-gradient(var(--surface),var(--surface))!important;
+  box-shadow:6px 6px 0 var(--primary)!important;
+  padding:16px 18px
+}
+#toast .suggestion-heading>strong{font-weight:800;font-size:15px;letter-spacing:-.01em}
+#toast .suggestion-items strong{font-weight:750}
+#toast .suggestion-items>button>span:last-child{font-weight:800}
+#toast .suggestion-plan{font-weight:750}
+
+@media(max-width:700px){
+  #homeView .card{box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 18%,var(--line))!important}
+  .study-session-card{box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 14%,var(--line))}
+}

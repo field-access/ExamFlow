@@ -23,7 +23,7 @@ function downloadSavedQuiz(kind,sourceId){
 function captureCurrentSession(){
  if(!questions.length)return null;
  const sid=sessionId||id();
- return cloneData({id:sid,examId:examId||sid,name:examName,questions,answers,reviews:[...reviews],checkedQuestions:[...checkedQuestions],matchOrders,current,seconds,quizDurationMinutes,mode,sections,examFinished,examTimerSeconds:timerState.examSeconds,practiceTimerSeconds:timerState.practiceSeconds,practiceTimerRunning:timerState.running,timerRunning:timerState.running,updatedAt:new Date().toISOString()});
+ return cloneData({id:sid,examId:examId||sid,name:cleanQuizTitle(examName),questions,answers,reviews:[...reviews],checkedQuestions:[...checkedQuestions],matchOrders,current,seconds,quizDurationMinutes,mode,sections,examFinished,examTimerSeconds:timerState.examSeconds,practiceTimerSeconds:timerState.practiceSeconds,practiceTimerRunning:timerState.running,timerRunning:timerState.running,updatedAt:new Date().toISOString()});
 }
 async function saveSessionConfirmed(){
  try{

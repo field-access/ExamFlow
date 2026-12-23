@@ -717,7 +717,6 @@ body:has(#examView.view.active) .topnav button:not(#navHome){display:none}
 .match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,280px);gap:12px;align-items:center}
 .match-left{padding:14px 15px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);font-size:15px;line-height:1.5}
 .match-select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px}
-.drag-hint{font-size:10px;color:var(--muted);margin-top:7px}
 .ordering-list{display:grid;gap:9px;margin:15px 0}
 .order-item{width:100%;text-align:left;padding:15px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);font:400 15px "Inter","Segoe UI",sans-serif;cursor:grab}
 .order-item:active{cursor:grabbing}
@@ -3531,43 +3530,13 @@ body[class*="question-text-"] #testResultsView .result-question-text{
   overflow-wrap:anywhere;
   font:400 15px/1.55 var(--exam-font,"DM Sans","Segoe UI",sans-serif);
 }
-#examView .order-controls{display:grid;gap:4px}
-#examView .order-move{
-  display:grid;
-  place-items:center;
-  width:32px;
-  height:30px;
-  padding:0;
-  border:1px solid var(--line);
-  border-radius:8px;
-  background:var(--surface);
-  color:var(--text);
-  font-size:15px;
-  cursor:pointer;
-}
-#examView .order-move:hover:not(:disabled){
-  border-color:var(--ux-primary);
-  background:color-mix(in srgb,var(--ux-primary) 9%,var(--surface));
-  color:var(--ux-primary);
-}
-#examView .order-move:disabled{opacity:.38;cursor:not-allowed}
-#examView .order-move:focus-visible{
-  outline:3px solid color-mix(in srgb,var(--ux-primary) 25%,transparent);
-  outline-offset:1px;
-}
-#examView .order-item-updated{animation:order-item-shift .32s ease-out}
-@keyframes order-item-shift{
-  0%{transform:translateY(4px);background-color:color-mix(in srgb,var(--ux-primary) 17%,var(--surface))}
-  100%{transform:translateY(0);background-color:var(--surface)}
-}
 @media(max-width:600px){
-  #examView .order-item{grid-template-columns:16px 30px minmax(0,1fr) 32px;gap:7px;padding:10px}
+  #examView .order-item{grid-template-columns:16px 30px minmax(0,1fr);gap:7px;padding:10px}
   #examView .order-position{width:28px;height:28px;font-size:11px}
   #examView .order-content{font-size:14px}
-  #examView .order-move{width:30px;height:30px}
 }
 @media(prefers-reduced-motion:reduce){
-  #examView .order-item,#examView .order-item-updated{animation:none;transition:none}
+  #examView .order-item{transition:none}
 }
 
 /* Question-type feedback follows the selected theme, including dark mode. */

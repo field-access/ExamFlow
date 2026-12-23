@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QuizFlow — Practice & Quizzes</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/mhchem.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+<script defer src="vendor/katex/contrib/mhchem.min.js"></script>
+<script defer src="vendor/katex/contrib/auto-render.min.js"></script>
 
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=6">
 <link rel="stylesheet" href="css/prompt-library.css">
 <link rel="stylesheet" href="css/question-palette.css">
-<link rel="stylesheet" href="css/themes.css?v=6">
-<link rel="stylesheet" href="css/study-dashboard.css">
+<link rel="stylesheet" href="css/themes.css?v=8">
+<link rel="stylesheet" href="css/study-dashboard.css?v=5">
 <link rel="stylesheet" href="css/interface.css">
 <link rel="stylesheet" href="css/answer-feedback.css">
 <link rel="stylesheet" href="css/controls.css?v=2">
@@ -24,18 +24,20 @@
 <link rel="stylesheet" href="css/exam-explanation.css?v=6">
 <link rel="stylesheet" href="css/cbq-review-preview.css?v=2">
 <link rel="stylesheet" href="css/study-accent.css?v=3">
-<link rel="stylesheet" href="css/theme-picker.css?v=2">
+<link rel="stylesheet" href="css/theme-picker.css?v=3">
 <link rel="stylesheet" href="css/home-focus.css">
 <link rel="stylesheet" href="css/library-storage.css">
 <link rel="stylesheet" href="css/plan-review.css?v=4">
 <link rel="stylesheet" href="css/study-suggestions.css">
 <link rel="stylesheet" href="css/import-cards.css">
-<link rel="stylesheet" href="css/theme-awareness.css?v=3">
+<link rel="stylesheet" href="css/theme-awareness.css?v=4">
 <link rel="stylesheet" href="css/results-style.css?v=2">
+<link rel="stylesheet" href="css/results-flashcards.css">
 <link rel="stylesheet" href="css/planner-composer.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Merriweather:wght@400;700;800&family=Nunito+Sans:wght@400;600;700;800&family=Open+Sans:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Source+Serif+4:wght@400;500;600;700;800&family=EB+Garamond:wght@400;500;600;700&family=Crimson+Pro:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Spectral:wght@400;500;600;700&family=STIX+Two+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/neo-maximal.css?v=5">
+<link rel="stylesheet" href="css/question-interactions.css?v=25">
+<link rel="stylesheet" href="css/scheme-neo.css?v=6">
+<link rel="stylesheet" href="css/local-fonts.css">
 
 </head>
 <body>
@@ -221,15 +223,17 @@
 <!-- EXAM -->
 <section id="examView" class="view">
 <div class="main">
-<aside class="sidebar card">
-  <div class="side-title">Navigate</div>
-  <div class="nav"><button onclick="showView('home')">⌂ Home</button><div class="side-title" style="margin-top:13px">Quiz</div>
-    <button class="active"><svg class="ui-icon"><use href="#icon-list"/></svg>Questions</button>
-    <button onclick="showView('planner')"><svg class="ui-icon"><use href="#icon-calendar"/></svg>Future tests</button>
-    <button onclick="showView('settings')"><svg class="ui-icon"><use href="#icon-settings"/></svg>Settings</button>
+<aside class="sidebar card answer-stack-panel" id="answerStackPanel">
+  <div class="answer-stack-head">
+    <div>
+      <div class="answer-stack-kicker">LEARNING STACK</div>
+      <div class="answer-stack-title">Correct answers</div>
+      <div class="answer-stack-sub">Builds as you move through the quiz.</div>
+    </div>
+    <div class="answer-stack-count" aria-label="Progress"><span id="answerStackDone">0</span><small>/</small><span id="answerStackTotal">0</span></div>
   </div>
-  <div class="progress-mini"><small>Progress</small><strong id="progressText">0 / 0</strong><div class="bar"><i id="progressBar"></i></div></div>
-  <div class="session-list"><div class="side-title">Saved sessions</div><div id="sessionList"></div></div>
+  <div class="progress-mini answer-stack-progress"><small>Progress</small><strong id="progressText">0 / 0</strong><div class="bar"><i id="progressBar"></i></div></div>
+  <div id="answerStackList" class="answer-stack-list" aria-label="Correct answers stack" aria-live="polite"></div>
 </aside>
 
 <main>
@@ -238,6 +242,7 @@
     <div id="examTimerControl" class="timer" style="margin:0;"><svg class="ui-icon"><use href="#icon-clock"/></svg><span id="timer">30:00</span></div>
     <div><span class="qnum">Question <span id="currentLabel">0</span></span> <span>of <span id="totalLabel">0</span></span></div>
     <div class="modepicker">
+      <button id="answerStackBtn" class="modebtn" type="button" aria-controls="answerStackPanel" aria-expanded="true" onclick="toggleAnswerStack()" title="Show or hide the correct-answer stack"><svg class="ui-icon"><use href="#icon-list"/></svg>Answers</button>
       <button id="examProgressBtn" class="modebtn" type="button" aria-controls="examProgressDrawer" aria-expanded="false" onclick="toggleQuestionProgress()"><svg class="ui-icon"><use href="#icon-list"/></svg>Questions</button>
       <button id="bookmark" class="bookmark" onclick="toggleReview()" title="Mark for review (R)"><svg class="ui-icon"><use href="#icon-bookmark"/></svg>Review</button>
     </div>
@@ -292,7 +297,7 @@
 </div>
 </section>
 
-<div class="exam-progress-backdrop" onclick="toggleQuestionProgress()" aria-hidden="true"></div>
+<div class="exam-progress-backdrop" onclick="closeCompactPalettes()" aria-hidden="true"></div>
 
 <!-- DASHBOARD (RESULTS) -->
 <section id="dashboardView" class="view">
@@ -345,22 +350,27 @@
     <div id="sectionPerformance" class="section-performance"></div>
   </section>
 
-  <section class="result-section card">
-    <div class="section-body">
-      <div class="review-head">
-        <div class="review-title">Question review <span id="reviewShown">(0 shown)</span></div>
-        <div class="filters">
-          <select id="resultSectionFilter" onchange="renderResultQuestions()"><option>All Sections</option></select>
-          <button class="filter-btn active" data-filter="all" onclick="setResultFilter('all')">All</button>
-          <button class="filter-btn" data-filter="correct" onclick="setResultFilter('correct')">✓ Correct</button>
-          <button class="filter-btn" data-filter="wrong" onclick="setResultFilter('wrong')">× Wrong</button>
-          <button class="filter-btn" data-filter="skipped" onclick="setResultFilter('skipped')">− Skipped</button>
-          <button class="filter-btn" data-filter="review" onclick="setResultFilter('review')">⚑ Marked</button>
-          <button id="practiceMarkedBtn" class="filter-btn practice-marked-btn" type="button" onclick="practiceMarkedQuestions()" hidden>Practice marked</button>
-        </div>
+  <section class="result-section card result-review">
+    <div class="review-head">
+      <div class="review-title"><h2>Review deck <span id="reviewShown">(0 shown)</span></h2><small>← → move · Space flip · F save card · Shift+R retake</small></div>
+      <div class="filters">
+        <select id="resultSectionFilter" onchange="renderResultQuestions();this.blur()"><option>All Sections</option></select>
+        <button class="filter-btn active" data-filter="all" onclick="setResultFilter('all')">All</button>
+        <button class="filter-btn" data-filter="correct" onclick="setResultFilter('correct')">✓ Correct</button>
+        <button class="filter-btn" data-filter="wrong" onclick="setResultFilter('wrong')">× Wrong</button>
+        <button class="filter-btn" data-filter="skipped" onclick="setResultFilter('skipped')">− Skipped</button>
+        <button class="filter-btn" data-filter="review" onclick="setResultFilter('review')">⚑ Marked</button>
+        <button id="practiceMarkedBtn" class="filter-btn practice-marked-btn" type="button" onclick="practiceMarkedQuestions()" hidden>Practice marked</button>
       </div>
     </div>
-    <div id="resultQuestions"></div>
+    <div class="review-progress"><i id="reviewProgress"></i><span id="reviewPosition">0 / 0</span></div>
+    <div id="resultQuestions" class="result-deck"></div>
+    <div class="review-controls">
+      <button class="btn" type="button" onclick="moveResultQuestion(-1)">← Previous</button>
+      <button class="btn primary" id="resultFlip" type="button" onclick="flipResultCard()">Flip card</button>
+      <button class="btn" type="button" onclick="moveResultQuestion(1)">Next →</button>
+      <button class="btn save-flashcard" type="button" onclick="saveVisibleCBQFlashcard(this)"><svg class="ui-icon"><use href="#icon-bookmark"/></svg><span class="save-flashcard-label">Save card</span> <kbd>F</kbd></button>
+    </div>
   </section>
 
 </div>
@@ -397,16 +407,16 @@
 
 <script src="js/library-storage.js"></script>
 <script src="js/keyboard-shortcuts.js"></script>
-<script src="js/study-dashboard.js"></script>
+<script src="js/study-dashboard.js?v=7"></script>
 <script src="js/flashcards-core.js"></script>
 <script src="js/flashcard-library.js?v=2"></script>
 <script src="js/cbq-review-preview.js"></script>
 <script src="js/flashcards.js?v=3"></script>
 <script src="js/prompt-lab.js?v=4"></script>
-<script src="js/session-files.js?v=2"></script>
+<script src="js/session-files.js?v=3"></script>
 <script src="js/plan-review-queue.js"></script>
 <script src="js/planner-ui.js"></script>
 <script src="js/study-suggestions.js"></script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

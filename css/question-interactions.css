@@ -1,0 +1,630 @@
+/* Responsive matching, Kanban drag-drop, compact ordering. */
+
+/* Match the following: never collapses into a tall vertical stack when the
+   window is narrow — labels and selectors stay on one line side by side. */
+#examView .matching-grid{display:grid;gap:10px;margin:16px 0;width:100%}
+#examView .match-row{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(150px,.8fr);
+  gap:10px;align-items:center;min-width:0
+}
+#examView .match-left{padding:12px 14px;font-size:calc(14px * var(--question-text-scale,1));line-height:1.5;min-width:0}
+#examView .match-trigger{min-height:46px;padding:8px 12px;font-size:calc(13px * var(--question-text-scale,1))}
+#examView .match-menu{max-height:240px}
+@media(max-width:600px){
+  #examView .match-row{grid-template-columns:minmax(0,1fr) minmax(120px,.9fr);gap:6px}
+  #examView .match-left{padding:9px 10px;font-size:13px}
+  #examView .match-trigger{min-height:42px;padding:6px 8px;font-size:12px}
+  #examView .match-result-label{font-size:10px}
+}
+
+/* Kanban drag-and-drop: tile pool above slots, two compact columns. */
+#examView .kanban-pool{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  padding:12px;margin:14px 0 10px;border:1px dashed var(--line);border-radius:12px;
+  background:var(--surface2)
+}
+#examView .kanban-label{flex:0 0 auto;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-right:4px}
+#examView .kanban-tile{
+  padding:8px 12px;border:1px solid var(--primary);border-radius:9px;
+  background:var(--surface);color:var(--text);font:500 13px/1.4 var(--exam-font,"DM Sans",sans-serif);
+  cursor:grab;user-select:none;box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 18%,transparent)
+}
+#examView .kanban-tile.is-used{opacity:.35;cursor:default;border-color:var(--line);box-shadow:none}
+#examView .kanban-tile.is-dragging{opacity:.5;cursor:grabbing}
+#examView .kanban-board{display:grid;gap:8px;margin:0 0 14px}
+#examView .kanban-heading{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+#examView .kanban-slot{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(130px,.9fr);gap:10px;align-items:center;
+  padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface)
+}
+#examView .kanban-slot-card{display:contents}
+#examView .kanban-left{font:500 calc(14px * var(--question-text-scale,1))/1.5 var(--exam-font,"DM Sans",sans-serif);padding:4px 6px;min-width:0}
+#examView .kanban-drop{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;
+  padding:8px 12px;border:1.5px dashed color-mix(in srgb,var(--primary) 45%,var(--line));border-radius:9px;
+  background:var(--surface2);color:var(--muted);font-size:13px;cursor:pointer
+}
+#examView .kanban-slot.is-filled .kanban-drop{border-style:solid;color:var(--text);background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+#examView .kanban-slot.is-target{border-color:var(--primary);background:var(--primary-soft)}
+#examView .kanban-clear{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:0 2px}
+#examView .kanban-clear:hover{color:var(--bad)}
+#examView .kanban-slot.match-correct .kanban-drop{border-color:var(--good);color:var(--good)}
+#examView .kanban-slot.match-wrong .kanban-drop{border-color:var(--bad);color:var(--bad)}
+@media(max-width:600px){
+  #examView .kanban-slot{grid-template-columns:minmax(0,1fr) minmax(110px,1fr);gap:6px;padding:6px}
+  #examView .kanban-left{font-size:13px}
+  #examView .kanban-drop{min-height:40px;padding:6px 8px;font-size:12px}
+}
+
+/* Ordering: modern live-reorder rows, drag handle + number + text. */
+#examView .ordering-list{display:grid;gap:7px;margin:10px 0;width:100%;max-width:none}
+#examView .order-item{
+  display:grid;grid-template-columns:22px 28px minmax(0,1fr);gap:10px;align-items:center;
+  min-width:0;padding:9px 12px;border-radius:10px;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--text);
+  font-size:calc(14px * var(--question-text-scale,1));line-height:1.45;
+  cursor:grab;user-select:none;touch-action:none;position:relative;
+  transition:transform .18s cubic-bezier(.22,.8,.25,1),box-shadow .18s ease,border-color .18s ease,background .18s ease;
+  will-change:transform
+}
+#examView .order-item:hover{border-color:color-mix(in srgb,var(--primary) 50%,var(--line));background:var(--surface2)}
+#examView .order-item:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+#examView .order-item.is-dragging{
+  z-index:5;cursor:grabbing;transition:box-shadow .12s ease,border-color .12s ease;
+  border-color:var(--primary);box-shadow:0 10px 28px color-mix(in srgb,var(--primary) 22%,transparent),4px 4px 0 color-mix(in srgb,var(--primary) 24%,transparent);
+  background:color-mix(in srgb,var(--primary) 7%,var(--surface))
+}
+#examView .order-item .order-handle{font-size:16px;color:var(--muted);pointer-events:none}
+#examView .order-item .order-position{
+  width:26px;height:26px;font-size:11px;display:grid;place-items:center;
+  border-radius:7px;background:var(--surface2);color:var(--primary);font-weight:900
+}
+#examView .order-item .order-content{pointer-events:none;min-width:0}
+body.order-dragging #examView .order-item:not(.is-dragging){transition:transform .18s cubic-bezier(.22,.8,.25,1)}
+@media(max-width:600px){
+  #examView .order-item{grid-template-columns:18px 26px minmax(0,1fr);gap:7px;padding:8px 10px;font-size:13px}
+}
+
+
+/* ===== Three-pane exam workspace: answer stack | quiz card | questions pane ===== */
+body.exam-active #examView .main,
+#examView .main{
+  --stack-w:264px;
+  --drawer-w:0px;
+  --pane-gap:16px;
+  display:grid !important;
+  grid-template-columns:var(--stack-w) minmax(0,1fr) var(--drawer-w) !important;
+  column-gap:0 !important;
+  align-items:start !important;
+  width:min(1440px,calc(100vw - 28px)) !important;
+  max-width:min(1440px,calc(100vw - 28px)) !important;
+  margin:14px auto !important;
+  transition:grid-template-columns 280ms cubic-bezier(.22,.8,.25,1) !important;
+}
+body.stack-hidden #examView .main,
+body.exam-active.stack-hidden #examView .main{--stack-w:0px}
+body.exam-active #examView .main.palette-open,
+#examView .main.palette-open{--drawer-w:264px}
+
+/* Left: progressive correct-answer stack */
+#examView .sidebar.answer-stack-panel{
+  display:flex !important;flex-direction:column;gap:9px;
+  grid-column:1 !important;grid-row:1 !important;
+  min-width:0;width:auto;box-sizing:border-box;
+  position:sticky;top:72px;align-self:start;
+  max-height:calc(100dvh - 86px);
+  margin:0 var(--pane-gap) 0 0 !important;
+  padding:12px 12px !important;
+  border:1px solid var(--line) !important;border-radius:14px !important;
+  background-color:var(--bg) !important;
+  background-image:linear-gradient(var(--surface),var(--surface)) !important;
+  box-shadow:var(--shadow) !important;
+  overflow:hidden;
+  opacity:1;transform:translateX(0);
+  transition:opacity 220ms ease,transform 280ms cubic-bezier(.22,.8,.25,1),
+    margin 280ms cubic-bezier(.22,.8,.25,1),padding 280ms ease,
+    border-width 280ms ease,box-shadow 220ms ease !important;
+}
+body.stack-hidden #examView .sidebar.answer-stack-panel{
+  opacity:0;transform:translateX(-16px);pointer-events:none;
+  margin-right:0 !important;padding-left:0 !important;padding-right:0 !important;
+  border-width:0 !important;box-shadow:none !important;
+}
+#examView .sidebar.answer-stack-panel .answer-stack-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex:0 0 auto;padding-bottom:8px;border-bottom:1px solid var(--line);
+}
+#examView .sidebar.answer-stack-panel .answer-stack-kicker{
+  font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--muted);text-transform:uppercase
+}
+#examView .sidebar.answer-stack-panel .answer-stack-title{
+  font-size:14px;font-weight:900;line-height:1.15;color:var(--text);margin-top:2px;letter-spacing:-.02em
+}
+#examView .sidebar.answer-stack-panel .answer-stack-sub{display:none}
+#examView .sidebar.answer-stack-panel .answer-stack-count{
+  flex:0 0 auto;padding:4px 8px;border:1px solid var(--line);border-radius:7px;
+  background:var(--primary-soft);
+  box-shadow:none;
+  font-weight:900;font-size:12px;color:var(--text);line-height:1.2
+}
+#examView .sidebar.answer-stack-panel .answer-stack-count small{font-size:10px;color:var(--muted);font-weight:800}
+#examView .sidebar.answer-stack-panel .answer-stack-progress{
+  margin:0 !important;padding:0 !important;background:transparent !important;border:0 !important;
+  border-radius:0 !important;flex:0 0 auto;
+}
+#examView .sidebar.answer-stack-panel .answer-stack-progress small,
+#examView .sidebar.answer-stack-panel .answer-stack-progress strong{display:none}
+#examView .sidebar.answer-stack-panel .answer-stack-progress .bar{
+  height:5px;margin:0;background:color-mix(in srgb,var(--text) 12%,var(--surface));
+  border:1px solid var(--line);border-radius:99px;overflow:hidden
+}
+#examView .sidebar.answer-stack-panel .answer-stack-progress .bar i{
+  height:100%;background:var(--primary);border-radius:99px
+}
+#examView .sidebar.answer-stack-panel .answer-stack-list{
+  display:flex;flex-direction:column;gap:6px;
+  flex:1 1 auto;min-height:0;overflow-y:auto !important;overflow-x:hidden;
+  padding:2px 6px 10px 0;scrollbar-width:thin;scrollbar-gutter:stable;overscroll-behavior:contain
+}
+#examView .sidebar.answer-stack-panel .answer-stack-item{
+  display:block;width:100%;box-sizing:border-box;text-align:left;
+  padding:7px 9px;border:1.5px solid var(--line);border-left:3px solid transparent;border-radius:7px;
+  background:var(--surface2);color:var(--text);cursor:pointer;
+  font-size:11px;line-height:1.4
+}
+#examView .sidebar.answer-stack-panel .answer-stack-item:hover{
+  border-color:color-mix(in srgb,var(--primary) 50%,var(--line));
+  border-left-color:color-mix(in srgb,var(--primary) 50%,var(--line))
+}
+#examView .sidebar.answer-stack-panel .answer-stack-item.is-current{
+  border-color:var(--primary);border-left:4px solid var(--primary);
+  background:color-mix(in srgb,var(--primary) 10%,var(--surface));
+  font-weight:700;box-shadow:none
+}
+#examView .sidebar.answer-stack-panel .answer-stack-item-top{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px
+}
+#examView .sidebar.answer-stack-panel .answer-stack-num{
+  font-size:10px;font-weight:900;color:var(--muted);letter-spacing:.02em
+}
+#examView .sidebar.answer-stack-panel .answer-stack-item.is-current .answer-stack-num{color:var(--primary)}
+#examView .sidebar.answer-stack-panel .answer-stack-status{
+  font-size:9px;font-weight:900;letter-spacing:.06em;color:var(--muted);text-transform:uppercase
+}
+#examView .sidebar.answer-stack-panel .answer-stack-item.is-current .answer-stack-status{color:var(--primary)}
+#examView .sidebar.answer-stack-panel .answer-stack-answer{
+  display:block;white-space:normal;overflow:visible;
+  word-break:break-word;overflow-wrap:anywhere;
+  font-size:12px;line-height:1.45;color:inherit
+}
+#examView .sidebar.answer-stack-panel .answer-stack-answer .katex{font-size:1em}
+#examView .sidebar.answer-stack-panel .answer-stack-empty{
+  padding:10px;border:1.5px dashed var(--line);border-radius:8px;
+  color:var(--muted);font-size:11px;line-height:1.4
+}
+
+/* Center: quiz card */
+body.exam-active #examView .main>main,
+#examView .main>main{
+  grid-column:2 !important;grid-row:1 !important;
+  min-width:0;width:100%;box-sizing:border-box
+}
+
+/* Right: questions pane — in flow, never overlays the quiz card on desktop */
+@media (min-width:901px){
+  #examView #examProgressDrawer{
+    display:flex !important;flex-direction:column;
+    position:sticky !important;inset:auto !important;
+    grid-column:3 !important;grid-row:1 !important;
+    top:72px !important;align-self:start;
+    width:auto !important;max-width:none !important;
+    box-sizing:border-box !important;
+    height:fit-content !important;max-height:calc(100dvh - 86px) !important;
+    margin:0 0 0 0 !important;
+    padding:14px !important;
+    overflow-x:hidden !important;overflow-y:auto !important;
+    overscroll-behavior:contain;scrollbar-gutter:stable;
+    opacity:0;visibility:hidden;pointer-events:none;
+    padding:0 !important;border-width:0 !important;
+    transform:translateX(16px);
+    box-shadow:4px 4px 0 var(--primary) !important;
+    transition:opacity 220ms ease,transform 280ms cubic-bezier(.22,.8,.25,1),
+      margin 280ms cubic-bezier(.22,.8,.25,1),padding 280ms ease,
+      border-width 280ms ease,box-shadow 220ms ease,visibility 0s linear 280ms !important;
+  }
+  #examView #examProgressDrawer.open,
+  #examView .main.palette-open #examProgressDrawer{
+    opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0);
+    margin-left:var(--pane-gap) !important;
+    transition-delay:0s !important;
+  }
+  body.stack-hidden #examView .main.palette-open{--drawer-w:264px}
+  #examView .main.palette-open{--pane-gap:16px}
+  body:not(.stack-hidden) #examView .main:not(.palette-open){--pane-gap:16px}
+}
+@media (max-width:900px){
+  #examView .main{--stack-w:210px;grid-template-columns:var(--stack-w) minmax(0,1fr) !important}
+  #examView #examProgressDrawer{position:fixed !important;z-index:10001 !important}
+}
+@media (max-width:720px){
+  body.exam-active #examView .main,
+  #examView .main{
+    --stack-w:0px;
+    grid-template-columns:minmax(0,1fr) !important;
+    width:calc(100vw - 14px) !important;margin:10px auto !important;gap:10px !important
+  }
+  #examView .main>main{grid-column:1 !important;grid-row:2 !important}
+  #examView .sidebar.answer-stack-panel{
+    position:static !important;grid-column:1 !important;grid-row:1 !important;
+    max-height:220px;margin:0 0 4px !important;
+    display:none !important
+  }
+  body:not(.stack-hidden) #examView .sidebar.answer-stack-panel{display:flex !important}
+}
+@media (prefers-reduced-motion:reduce){
+  #examView .main,
+  #examView .sidebar.answer-stack-panel,
+  #examView #examProgressDrawer{transition:none !important}
+}
+
+/* Practice-only answers toggle; question card width stays controlled by Settings. */
+body.exam-mode #answerStackBtn,
+#answerStackBtn[hidden]{display:none !important}
+
+/* Keep the questions palette contained inside its own pane, never spilling. */
+#examView #examProgressDrawer .exam-progress-grid{
+  overflow:visible !important;overflow-x:hidden !important;overflow-y:visible !important;
+  max-height:none !important;max-width:100% !important;box-sizing:border-box !important
+}
+#examView #examProgressDrawer .question-palette-section-grid{
+  grid-template-columns:repeat(auto-fill,minmax(32px,1fr)) !important;max-width:100% !important
+}
+#examView #examProgressDrawer .question-palette-section-heading{
+  max-width:100% !important;min-width:0 !important;overflow-wrap:anywhere
+}
+#examView #examProgressDrawer .question-palette-section-heading strong{min-width:0;overflow-wrap:anywhere}
+
+/* ===== Neo-maximal question palette (spacing + bold borders) ===== */
+#examView #examProgressDrawer{
+  border:1px solid var(--line) !important;
+  border-radius:14px !important;
+  box-shadow:var(--shadow) !important;
+  background-color:var(--bg) !important;
+  background-image:linear-gradient(var(--surface),var(--surface)) !important;
+  padding:14px !important;
+  gap:0 !important;
+}
+#examView #examProgressDrawer .drawer-head{
+  flex:0 0 auto;
+  margin:0 0 12px !important;
+  padding:0 0 10px;
+  border-bottom:1px solid var(--line);
+  align-items:center;
+}
+#examView #examProgressDrawer .drawer-head strong{
+  font-size:15px;font-weight:900;letter-spacing:-.02em;color:var(--text)
+}
+#examView #examProgressDrawer .drawer-close{
+  width:32px;height:32px;border:1px solid var(--line) !important;border-radius:8px !important;
+  background:var(--surface2);color:var(--text);font-weight:800;line-height:1;
+  box-shadow:none;cursor:pointer
+}
+#examView #examProgressDrawer .drawer-close:hover{
+  background:color-mix(in srgb,var(--primary) 12%,var(--surface))
+}
+#examView #examProgressDrawer .drawer-legend{
+  flex:0 0 auto;gap:7px 10px !important;
+  margin:0 0 14px !important;padding:9px 10px !important;
+  border:1px solid var(--line) !important;border-radius:9px !important;
+  background:var(--surface2) !important;
+  font-size:10px;font-weight:750;color:var(--text)
+}
+#examView #examProgressDrawer .drawer-legend .legend-dot{
+  width:9px;height:9px;border-radius:3px;border:1px solid var(--line)
+}
+#examView #examProgressDrawer .exam-progress-grid{
+  min-height:0 !important;flex:0 0 auto !important;height:auto !important;max-height:none !important;
+  overflow:visible !important;overflow-x:hidden !important;
+  padding:0 4px 8px 0 !important;
+}
+#examView #examProgressDrawer .question-palette-section{
+  margin:0 0 14px !important;min-width:0
+}
+#examView #examProgressDrawer .question-palette-section:last-child{margin-bottom:0 !important}
+#examView #examProgressDrawer .question-palette-section-heading{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin:0 0 9px !important;padding:0 0 6px !important;
+  border-bottom:1px solid var(--line);
+  font-size:11px;color:var(--text)
+}
+#examView #examProgressDrawer .question-palette-section-heading strong{
+  font-size:11px;font-weight:900;letter-spacing:.02em
+}
+#examView #examProgressDrawer .question-palette-section-heading small{
+  font-size:10px;font-weight:700;color:var(--muted)
+}
+#examView #examProgressDrawer .question-palette-section-grid{
+  grid-template-columns:repeat(auto-fill,minmax(36px,1fr)) !important;
+  gap:8px !important;max-width:100%
+}
+#examView #examProgressDrawer .progress-q{
+  min-height:38px !important;height:38px !important;
+  border:1px solid var(--line) !important;border-radius:8px !important;
+  background:var(--surface2);color:var(--text);font-size:12px !important;font-weight:800 !important;
+  box-shadow:none;
+  transition:transform .1s ease,box-shadow .1s ease,border-color .12s ease !important
+}
+#examView #examProgressDrawer .progress-q:hover{
+  box-shadow:var(--ux-shadow-sm);
+  border-color:var(--primary) !important
+}
+#examView #examProgressDrawer .progress-q.current{
+  border-color:var(--primary) !important;
+  background:var(--primary) !important;color:var(--on-primary) !important;
+  box-shadow:none !important
+}
+#examView #examProgressDrawer .progress-q.answered{
+  border-color:var(--good) !important;
+  background:color-mix(in srgb,var(--good) 14%,var(--surface)) !important;
+  color:var(--good) !important;
+  box-shadow:none
+}
+#examView #examProgressDrawer .progress-q.answered.current{
+  background:var(--primary) !important;color:#fff !important;
+  border-color:var(--primary) !important;box-shadow:none !important
+}
+#examView #examProgressDrawer .progress-q.review{
+  border-color:var(--warn) !important;
+  box-shadow:inset 0 0 0 2px var(--warn)
+}
+#examView #examProgressDrawer::-webkit-scrollbar-thumb{
+  border:0;border-radius:6px;
+  background:color-mix(in srgb,var(--text) 28%,transparent)
+}
+body.exam-active #examView #examProgressDrawer .exam-progress-grid .question-palette-section-grid{
+  grid-template-columns:repeat(auto-fill,minmax(36px,1fr)) !important
+}
+
+/* ===== Compact, organized question header ===== */
+body.exam-active #examView .question,
+#examView .question{
+  padding:16px 20px !important
+}
+body.exam-active #examView .qtop,
+#examView .qtop{
+  margin:0 0 6px !important;
+  gap:8px !important;
+  min-height:0 !important;
+  font-size:12px !important
+}
+#examView .qtop .modepicker{gap:6px !important}
+#examView .qtop .modepicker>button,
+#examView .qtop .bookmark{
+  min-height:30px !important;
+  padding:4px 9px !important;
+  font-size:11px !important;
+  line-height:1.2 !important
+}
+#examView .question-toolbar{
+  display:flex !important;
+  align-items:center !important;
+  flex-wrap:wrap !important;
+  gap:5px 10px !important;
+  margin:0 0 8px !important;
+  padding:0 !important;
+  min-height:0 !important;
+  border:0 !important;
+  box-shadow:none !important;
+  background:transparent !important
+}
+#examView .exam-mode-switch{
+  padding:2px !important;
+  gap:2px !important;
+  border-radius:8px !important
+}
+#examView .question-toolbar .modebtn,
+#examView .question-toolbar #copyQuestionBtn{
+  min-height:30px !important;
+  padding:4px 8px !important;
+  font-size:11px !important;
+  line-height:1.2 !important
+}
+#examView .question-toolbar .question-tool-actions{gap:4px !important}
+body.scheme-neo #examView .qtop,
+body.scheme-neo #examView .question-toolbar{
+  border-bottom:0 !important;
+  padding:0 !important;
+  margin:0 0 6px !important
+}
+#examView #questionText,
+#examView .question-prompt{
+  margin:6px 0 10px !important
+}
+#examView .hint-card{margin:8px 0 !important}
+#examView .options{gap:7px !important}
+#examView .option{
+  min-height:52px !important;
+  padding:10px 14px !important
+}
+#examView .option-text{font-size:14px !important}
+@media(max-width:600px){
+  #examView .question{padding:12px 14px !important}
+  #examView .qtop .modepicker>button{min-height:28px !important;padding:3px 7px !important}
+  #examView .question-toolbar .modebtn{min-height:28px !important;padding:3px 7px !important}
+}
+
+/* Empty feedback must not render an empty box or divider. */
+#examView .feedback:empty,
+body.scheme-neo #examView .feedback:empty{
+  display:none !important;min-height:0 !important;margin:0 !important;
+  border:0 !important;box-shadow:none !important;padding:0 !important
+}
+
+/* ===== Softened Neo-Maximal accents (no harsh black borders) ===== */
+body.scheme-neo{
+  --neo-ink:color-mix(in srgb,var(--text) 32%,var(--line));
+  --neo-shadow:5px 5px 0 color-mix(in srgb,var(--primary) 28%,transparent);
+  --neo-shadow-sm:3px 3px 0 color-mix(in srgb,var(--primary) 24%,transparent)
+}
+body.scheme-neo #answerStackPanel{
+  border:2px solid var(--neo-ink) !important;
+  box-shadow:var(--neo-shadow) !important
+}
+body.scheme-neo .answer-stack-head{
+  border-bottom:2px solid color-mix(in srgb,var(--neo-ink) 75%,transparent) !important
+}
+body.scheme-neo .answer-stack-count{
+  border:1.5px solid var(--neo-ink) !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 24%,transparent) !important
+}
+body.scheme-neo .answer-stack-num{
+  background:color-mix(in srgb,var(--primary) 14%,var(--surface2)) !important;
+  color:var(--primary) !important
+}
+body.scheme-neo .answer-stack-item{
+  border:1.5px solid color-mix(in srgb,var(--neo-ink) 75%,transparent) !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 14%,transparent) !important
+}
+body.scheme-neo .answer-stack-item.is-current{
+  border-color:color-mix(in srgb,var(--primary) 55%,var(--neo-ink)) !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 26%,transparent) !important
+}
+body.scheme-neo #examView #examProgressDrawer,
+body.scheme-neo #examProgressDrawer{
+  border:2px solid var(--neo-ink) !important;
+  box-shadow:var(--neo-shadow) !important
+}
+body.scheme-neo #examProgressDrawer .drawer-head{
+  border-bottom:2px solid color-mix(in srgb,var(--neo-ink) 75%,transparent) !important
+}
+body.scheme-neo #examProgressDrawer .drawer-close,
+body.scheme-neo #examProgressDrawer .drawer-legend,
+body.scheme-neo #examProgressDrawer .question-palette-section-heading{
+  border-color:color-mix(in srgb,var(--neo-ink) 75%,transparent) !important
+}
+body.scheme-neo #examProgressDrawer .question-palette-section-heading{
+  border-bottom-width:2px !important
+}
+body.scheme-neo #examProgressDrawer .drawer-close{
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 24%,transparent) !important
+}
+body.scheme-neo #examProgressDrawer .progress-q{
+  border:1.5px solid color-mix(in srgb,var(--neo-ink) 75%,transparent) !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 14%,transparent) !important
+}
+body.scheme-neo #examProgressDrawer .progress-q.current{
+  border-color:color-mix(in srgb,var(--primary) 65%,var(--neo-ink)) !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 28%,transparent) !important
+}
+body.scheme-neo #examProgressDrawer .progress-q.answered{
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--good) 28%,transparent) !important
+}
+body.scheme-neo #toast,
+body.scheme-neo #toast.study-suggestions{
+  border:2px solid var(--neo-ink) !important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--primary) 26%,transparent) !important
+}
+body.scheme-neo .study-group-head,
+body.scheme-neo .study-session-card{
+  box-shadow:4px 4px 0 color-mix(in srgb,var(--subject-color,var(--primary)) 26%,transparent) !important
+}
+
+/* Feedback now lives in the notification toast; keep the inline slot hidden. */
+#examView #feedback{display:none !important}
+body.scheme-neo #toast.answer-toast{
+  border-color:color-mix(in srgb,var(--good) 55%,var(--neo-ink)) !important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--good) 25%,transparent) !important
+}
+body.scheme-neo #toast.answer-toast[data-result="wrong"]{
+  border-color:color-mix(in srgb,var(--bad) 55%,var(--neo-ink)) !important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--bad) 25%,transparent) !important
+}
+
+/* Structured non-MCQ answers in the answer stack */
+#examView .answer-stack-steps{display:grid;gap:5px}
+#examView .answer-stack-step{
+  display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;align-items:start;
+  line-height:1.35
+}
+#examView .answer-stack-step-num{
+  display:inline-grid;place-items:center;width:18px;height:18px;margin-top:1px;
+  border-radius:5px;background:color-mix(in srgb,var(--primary) 14%,var(--surface2));
+  color:var(--primary);font-size:9px;font-weight:900
+}
+#examView .answer-stack-step-text{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#examView .answer-stack-pairs{display:grid;gap:5px}
+#examView .answer-stack-pair{
+  display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:5px;
+  align-items:start;line-height:1.35
+}
+#examView .answer-stack-pair-arrow{color:var(--primary);font-weight:900;text-align:center}
+#examView .answer-stack-pair-left,
+#examView .answer-stack-pair-right{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#examView .answer-stack-pair-right{font-weight:700}
+#examView .answer-stack-blanks{display:flex;flex-wrap:wrap;gap:4px}
+#examView .answer-stack-blank{
+  display:inline-block;padding:2px 7px;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface);font-weight:700;white-space:normal;overflow-wrap:anywhere
+}
+
+/* ===== Compact / right-snapped viewport: palettes auto-hide and overlay =====
+   Both palettes float above the quiz card instead of squeezing it into columns. */
+@media (max-width:1180px){
+  body.exam-active #examView .main,
+  #examView .main{
+    --stack-w:0px;--drawer-w:0px;
+    grid-template-columns:minmax(0,1fr) !important;
+    width:min(920px,calc(100vw - 24px)) !important;
+    max-width:min(920px,calc(100vw - 24px)) !important;
+    margin:14px auto !important
+  }
+  body.exam-active #examView .main>main,
+  #examView .main>main{grid-column:1 !important;grid-row:1 !important}
+  body.exam-active #examView .sidebar.answer-stack-panel,
+  body.exam-active #examView #examProgressDrawer,
+  body.exam-active #examView .right{grid-column:1 !important;grid-row:1 !important}
+  #examView .sidebar.answer-stack-panel{
+    display:flex !important;
+    position:fixed !important;top:64px;bottom:12px;left:10px;
+    width:min(300px,calc(100vw - 20px));max-height:none !important;
+    z-index:10002 !important;
+    margin:0 !important;padding:12px !important;
+    border:1px solid var(--line) !important;box-shadow:var(--shadow) !important;
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateX(calc(-100% - 14px));
+    transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.25,1),visibility 0s linear .26s !important
+  }
+  body:not(.stack-hidden) #examView .sidebar.answer-stack-panel{
+    opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0);
+    transition-delay:0s !important
+  }
+  #examView #examProgressDrawer{
+    display:flex !important;
+    position:fixed !important;inset:64px 10px 12px auto !important;
+    width:min(300px,calc(100vw - 20px)) !important;max-width:none !important;max-height:none !important;
+    height:auto !important;z-index:10002 !important;
+    margin:0 !important;padding:14px !important;
+    border:1px solid var(--line) !important;box-shadow:var(--shadow) !important;
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateX(calc(100% + 14px));
+    transition:opacity .2s ease,transform .26s cubic-bezier(.22,.8,.25,1),visibility 0s linear .26s !important
+  }
+  #examView #examProgressDrawer.open{
+    opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0);
+    transition-delay:0s !important
+  }
+  .exam-progress-backdrop.open{
+    display:block !important;position:fixed !important;inset:0 !important;
+    z-index:10000 !important;background:rgba(12,18,30,.34);
+    opacity:1;visibility:visible;pointer-events:auto
+  }
+}
+
+@media (max-width:1180px){
+  body.scheme-neo #examView .sidebar.answer-stack-panel,
+  body.scheme-neo #examView #examProgressDrawer{
+    border:2px solid var(--neo-ink) !important;
+    box-shadow:var(--neo-shadow) !important
+  }
+}
+
+/* Match feedback aligned beneath its selector, not as a third grid column. */
+#examView .match-choice .match-result-label{margin-top:4px;padding-left:3px}

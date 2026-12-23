@@ -24,19 +24,6 @@
 <option value="IBM Plex Mono">IBM Plex Mono</option>
 <option value="JetBrains Mono">JetBrains Mono</option>
 <option value="Fira Code">Fira Code</option>
-<optgroup label="Academic serif">
-<option value="Academic Union">Academic Union (readable mix)</option>
-<option value="STIX Two Text">STIX Two Text</option>
-<option value="EB Garamond">EB Garamond</option>
-<option value="Crimson Pro">Crimson Pro</option>
-<option value="Spectral">Spectral</option>
-<option value="Newsreader">Newsreader</option>
-<option value="Palatino">Palatino</option>
-<option value="Cambria">Cambria</option>
-<option value="Garamond">Garamond</option>
-<option value="Georgia">Georgia</option>
-<option value="Charter">Charter</option>
-</optgroup>
 </select></div></section>
     <section class="setting card setting-text-size"><h3><svg class="ui-icon"><use href="#icon-text"/></svg> Text size</h3><div class="setting-control"><select id="questionTextSizeSelect" onchange="saveSettings()">
 <option value="small">Small</option>
@@ -57,6 +44,7 @@
         <label class="theme-choice" data-theme="forest"><input type="radio" name="colorScheme" value="forest" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Sage</span><span class="theme-choice-description">Muted botanical</span></span></label>
         <label class="theme-choice" data-theme="sunset"><input type="radio" name="colorScheme" value="sunset" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Clay</span><span class="theme-choice-description">Gentle rose stone</span></span></label>
         <label class="theme-choice" data-theme="cyber"><input type="radio" name="colorScheme" value="cyber" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Cyber</span><span class="theme-choice-description">Vibrant & neon dark</span></span></label>
+        <label class="theme-choice" data-theme="neo"><input type="radio" name="colorScheme" value="neo" onchange="setColorScheme(this.value)"><span class="theme-choice-content"><span class="theme-preview" aria-hidden="true"><i class="theme-preview-nav"></i><i class="theme-preview-card"><b></b><em></em></i><i class="theme-preview-check">✓</i></span><span class="theme-choice-name">Neo-Maximal</span><span class="theme-choice-description">Bold borders & hard shadows</span></span></label>
       </div>
     </section>
     <section class="setting card setting-sounds"><h3><svg class="ui-icon"><use href="#icon-volume"/></svg> Sounds</h3><div class="setting-actions"><button id="soundOnBtn" class="modebtn" type="button" onclick="setSoundEnabled(true)"><svg class="ui-icon"><use href="#icon-volume"/></svg>On</button><button id="soundOffBtn" class="modebtn" type="button" onclick="setSoundEnabled(false)">Mute</button><button class="btn" type="button" onclick="testAnswerSound()">Test</button></div></section>

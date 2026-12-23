@@ -57,6 +57,13 @@ body:not(.dark).scheme-cyber {
   --text: #000000; --muted: #64748b; --line: #e2e8f0;
   --primary: #6366f1; --primary2: #a855f7; --theme-tint: #eef2ff;
 }
+body:not(.dark).scheme-neo {
+  --bg: #fffdf5; --surface: #ffffff; --surface2: #f4f0e4;
+  --text: #1f2937; --muted: #64748b; --line: #cfd6e4;
+  --primary: #4338ca; --primary2: #ea580c; --theme-tint: #eef2ff;
+  --on-primary: #ffffff;
+  --good: #059669; --warn: #d97706; --bad: #dc2626;
+}
 
 /* Dark schemes use opaque surfaces: cards (including the quiz question
    palette) must stay solid and readable over the page background. */
@@ -82,6 +89,13 @@ body.dark.scheme-cyber {
   --bg: #020617; --surface: rgba(30, 27, 75, 0.2); --surface2: rgba(30, 27, 75, 0.3);
   --text: #eef0ff; --muted: #a8add6; --line: #3b4170;
   --primary: #a5b4fc; --primary2: #c084fc;
+}
+body.dark.scheme-neo {
+  --bg: #100e1c; --surface: #191629; --surface2: #262238;
+  --text: #f1eefc; --muted: #b7b3d1; --line: #3b3654;
+  --primary: #a5b4fc; --primary2: #fb923c; --theme-tint: #262238;
+  --on-primary: #0f172a;
+  --good: #34d399; --warn: #fbbf24; --bad: #f87171;
 }
 
 body, body:not(.dark), body.dark, body:not(.dark)[class*="scheme-"], body.dark[class*="scheme-"] {

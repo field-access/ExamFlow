@@ -1,0 +1,57 @@
+/* Post-quiz review deck: each question is a flip card. */
+#testResultsView .result-review{padding:0;overflow:hidden}
+#testResultsView .review-head{padding:16px 20px;margin:0;gap:12px}
+#testResultsView .review-title h2{margin:0;font-size:16px;font-weight:700}
+#testResultsView .review-title small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+#testResultsView .review-progress{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
+#testResultsView .review-progress i{
+  display:block;height:6px;min-width:0;flex:1 1 auto;border-radius:99px;
+  background:linear-gradient(90deg,var(--primary),var(--primary2));transition:width .2s ease
+}
+#testResultsView .review-progress span{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+#testResultsView .result-deck{padding:20px;min-height:320px}
+#testResultsView .result-deck .result-question{display:block;padding:0;border:0;border-radius:0;gap:0}
+#testResultsView .result-question[hidden]{display:none!important}
+#testResultsView .result-flip-card{
+  position:relative;max-width:760px;margin:0 auto;min-height:300px;
+  perspective:1400px;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.22,.8,.25,1)
+}
+#testResultsView .result-question.is-flipped .result-flip-card{transform:rotateY(180deg)}
+#testResultsView .result-face{
+  box-sizing:border-box;min-height:300px;padding:22px 24px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);
+  display:flex;flex-direction:column;gap:14px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  box-shadow:0 8px 28px color-mix(in srgb,var(--primary) 8%,transparent)
+}
+#testResultsView .result-face-back{position:absolute;inset:0;transform:rotateY(180deg);background:var(--surface2)}
+#testResultsView .result-card-label{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em
+}
+#testResultsView .result-chip{padding:2px 8px;border-radius:99px;font-size:10px;letter-spacing:0;text-transform:none;font-weight:700}
+#testResultsView .result-chip.correct{background:color-mix(in srgb,var(--good) 16%,var(--surface));color:var(--good)}
+#testResultsView .result-chip.wrong{background:color-mix(in srgb,var(--bad) 14%,var(--surface));color:var(--bad)}
+#testResultsView .result-chip.skip{background:var(--surface2);color:var(--muted)}
+#testResultsView .result-qtext{font-size:calc(17px * var(--question-text-scale,1));line-height:1.55}
+#testResultsView .result-options{font-size:calc(14px * var(--question-text-scale,1));line-height:1.7;color:var(--text)}
+#testResultsView .result-answer{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#testResultsView .result-correct{padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--good) 10%,var(--surface));font-size:15px;line-height:1.6}
+#testResultsView .result-explanation{font-size:calc(14px * var(--question-text-scale,1));line-height:1.7;color:var(--text);overflow:auto}
+#testResultsView .result-deck .result-detail{
+  display:flex!important;justify-content:flex-end;max-width:760px;
+  margin:12px auto 0;padding:0;background:transparent;border:0;box-shadow:none
+}
+#testResultsView .result-detail .save-flashcard{
+  display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;
+  border-color:transparent;background:transparent;color:var(--muted);font-size:11px;box-shadow:none
+}
+#testResultsView .result-detail .save-flashcard:hover{border-color:var(--line);background:var(--surface2);color:var(--primary)}
+#testResultsView .review-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line)}
+#testResultsView .review-controls .btn{min-height:38px;padding:8px 14px;font-size:12px}
+#testResultsView .review-controls .save-flashcard{margin-left:auto}
+@media(max-width:640px){
+  #testResultsView .result-deck{padding:12px}
+  #testResultsView .result-face{padding:16px}
+  #testResultsView .review-controls .btn{flex:1 1 120px}
+}

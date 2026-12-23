@@ -4,6 +4,31 @@ const sampleQuestions=[
 {text:"What is the average-case lookup complexity of a good hash table?",options:["$O(1)$","$O(\\log n)$"],answer:"A"},
 {text:"Which data structure naturally implements BFS?",options:["Queue","Stack"],answer:"A"}
 ];
+function cleanStoredTitles(){
+  for(const key of [K.exams,K.recent,K.sessions,K.results,K.study,K.plans]){
+    const list=get(key,[]);if(!Array.isArray(list)||!list.length)continue;
+    let changed=false;
+    const next=list.map(item=>{
+      if(!item||typeof item!=="object")return item;
+      const clean=cleanQuizTitle(item.name||item.examName);
+      let updated=item;
+      if(item.name!==undefined&&item.name!==clean){updated={...updated,name:clean};changed=true}
+      if(item.examName!==undefined&&item.examName!==clean){updated={...updated,examName:clean};changed=true}
+      if(key===K.exams&&Array.isArray(updated.sections)){
+        const sections=updated.sections.map(sec=>({...sec,name:cleanSectionTitle(sec.name)}));
+        if(sections.some((sec,i)=>sec.name!==updated.sections[i].name)){updated={...updated,sections};changed=true}
+      }
+      return updated;
+    });
+    if(changed)put(key,next);
+  }
+}
+function cleanQuizTitle(raw){
+  return typeof studyCleanTitle==="function" ? studyCleanTitle(raw) : (String(raw??"").trim()||"Untitled quiz");
+}
+function cleanSectionTitle(raw){
+  return typeof studyCleanLabel==="function" ? (studyCleanLabel(raw,"")||"General") : (String(raw??"").trim()||"General");
+}
 let questions=[],answers=[],reviews=new Set(),checkedQuestions=new Set(),current=0,seconds=5*60,quizDurationMinutes=5,mode="exam",sessionId=null,examName="No quiz loaded",sections=[];
 let examFinished=false;
 let examId=null;
@@ -60,7 +85,7 @@ function registerRecentQuiz(record,metadata={}){
   if(!record?.id)return;
   const recent=get(K.recent,[]),now=new Date().toISOString();
   const old=recent.find(x=>x.id===record.id);
-  const next={id:record.id,name:metadata.name||record.name||"Untitled quiz",lastOpenedAt:now,createdAt:old?.createdAt||now,plannedDate:metadata.plannedDate||old?.plannedDate||"",plannedTime:metadata.plannedTime||old?.plannedTime||"",source:metadata.source||old?.source||"quiz"};
+  const next={id:record.id,name:cleanQuizTitle(metadata.name||record.name),lastOpenedAt:now,createdAt:old?.createdAt||now,plannedDate:metadata.plannedDate||old?.plannedDate||"",plannedTime:metadata.plannedTime||old?.plannedTime||"",source:metadata.source||old?.source||"quiz"};
   if(old)Object.assign(old,next);else recent.unshift(next);
   recent.sort((a,b)=>String(b.lastOpenedAt||"").localeCompare(String(a.lastOpenedAt||"")));
   put(K.recent,recent);
@@ -68,8 +93,9 @@ function registerRecentQuiz(record,metadata={}){
 function getExamRecord(idValue){return get(K.exams,[]).find(x=>x.id===idValue)||null}
 function registerActiveExam(metadata={}){
   if(!examId)examId=id();
-  saveExamRecord({id:examId,name:examName,questions,sections,durationMinutes:quizDurationMinutes});
-  registerRecentQuiz({id:examId,name:examName},{...metadata,name:metadata.name||examName});
+  examName=cleanQuizTitle(examName);
+  saveExamRecord({id:examId,name:examName,questions,sections:sections.map(x=>({...x,name:cleanSectionTitle(x.name)})),durationMinutes:quizDurationMinutes});
+  registerRecentQuiz({id:examId,name:examName},{...metadata,name:cleanQuizTitle(metadata.name||examName)});
 }
 function renderRecentQuizzes(){
   const el=document.getElementById("recentQuizzesList");if(!el)return;
@@ -86,7 +112,7 @@ function openRecentQuiz(idValue){
   if(session){restoreSession(session.id);return}
   const exam=getExamRecord(idValue);if(!exam)return;
   sessionId=null;
-  examId=exam.id;examName=exam.name;questions=cloneData(exam.questions||[]);sections=cloneData(exam.sections||[]);answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;quizDurationMinutes=clampDurationMinutes(exam.durationMinutes,settings.defaultDuration||5);seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;examFinished=false;startLoadedExamTimer();registerRecentQuiz(exam);showView("exam");render();saveSession();
+  examId=exam.id;examName=cleanQuizTitle(exam.name);questions=cloneData(exam.questions||[]);sections=cloneData(exam.sections||[]);answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;quizDurationMinutes=clampDurationMinutes(exam.durationMinutes,settings.defaultDuration||5);seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;examFinished=false;startLoadedExamTimer();registerRecentQuiz(exam);showView("exam");render();saveSession();
 }
 
 function renderTodos() {
@@ -273,6 +299,7 @@ function loadSettings(){
  const s=Object.assign({theme:"light",defaultMode:"exam",fontFamily:"DM Sans",questionTextSize:"standard",colorScheme:"classic",soundEnabled:true,examCardWidth:"balanced",instantFeedback:false,defaultDuration:5},get(K.settings,{}));
  delete s.defaultMarks;
  delete s.defaultNegative;
+ if(!["classic","ocean","forest","sunset","cyber","neo"].includes(s.colorScheme))s.colorScheme="classic";
  if(s.fontFamily==="IBM Plex Mono")s.fontFamily="DM Sans";
  if(!["small","standard","large","extra-large"].includes(s.questionTextSize))s.questionTextSize="standard";
  s.defaultDuration=[5,10,15,20,30,45,60].includes(Number(s.defaultDuration))?Number(s.defaultDuration):5;
@@ -300,7 +327,7 @@ function applySettings(){
  document.body.classList.remove(...textSizes.map(x=>`question-text-${x}`));
  document.body.classList.add(`question-text-${textSize}`);
  const textSizeSelect=document.getElementById("questionTextSizeSelect");if(textSizeSelect)textSizeSelect.value=textSize;
- const schemes=["classic","ocean","forest","sunset","cyber"];
+ const schemes=["classic","ocean","forest","sunset","cyber","neo"];
  document.body.classList.remove(...schemes.map(x=>`scheme-${x}`));
  const scheme=schemes.includes(settings.colorScheme)?settings.colorScheme:"classic";
  settings.colorScheme=scheme;
@@ -318,7 +345,7 @@ function applySettings(){
  if(soundMute)soundMute.classList.toggle("active",!soundOn);
  let fstr = "'DM Sans', 'Segoe UI', sans-serif";
  if(settings.fontFamily==="System Default") fstr = "'DM Sans', 'Segoe UI', sans-serif";
- if(settings.fontFamily==="Serif Elegant") fstr = "'Latin Modern Roman', 'Computer Modern', 'STIX Two Text', 'Times New Roman', serif";
+ if(settings.fontFamily==="Serif Elegant") fstr = "'Source Serif 4', 'Lora', Georgia, serif";
  if(settings.fontFamily==="Modern Rounded") fstr = "'Nunito', 'Quicksand', 'Arial Rounded MT Bold', sans-serif";
  if(settings.fontFamily==="Monospace") fstr = "'Cascadia Code', 'SFMono-Regular', Consolas, monospace";
  if(settings.fontFamily==="Source Serif") fstr = "'Source Serif 4', Georgia, serif";
@@ -334,22 +361,11 @@ function applySettings(){
  if(settings.fontFamily==="IBM Plex Mono") fstr = "'IBM Plex Mono', Consolas, monospace";
  if(settings.fontFamily==="JetBrains Mono") fstr = "'JetBrains Mono', Consolas, monospace";
  if(settings.fontFamily==="Fira Code") fstr = "'Fira Code', Consolas, monospace";
-  if(settings.fontFamily==="Academic Union") fstr = "'STIX Two Text','Source Serif 4','EB Garamond','Spectral',Georgia,serif";
-  if(settings.fontFamily==="STIX Two Text") fstr = "'STIX Two Text', Georgia, serif";
-  if(settings.fontFamily==="EB Garamond") fstr = "'EB Garamond', Georgia, serif";
-  if(settings.fontFamily==="Crimson Pro") fstr = "'Crimson Pro', Georgia, serif";
-  if(settings.fontFamily==="Spectral") fstr = "'Spectral', Georgia, serif";
-  if(settings.fontFamily==="Newsreader") fstr = "'Newsreader', Georgia, serif";
-  if(settings.fontFamily==="Palatino") fstr = "'Palatino Linotype','Book Antiqua',Palatino,Georgia,serif";
-  if(settings.fontFamily==="Cambria") fstr = "Cambria,'STIX Two Text',Georgia,serif";
-  if(settings.fontFamily==="Garamond") fstr = "Garamond,'EB Garamond',Georgia,serif";
-  if(settings.fontFamily==="Georgia") fstr = "Georgia,'Times New Roman',serif";
-  if(settings.fontFamily==="Charter") fstr = "Charter,'Bitstream Charter','Source Serif 4',Georgia,serif";
  document.body.style.setProperty('--exam-font', fstr);
  updateModeUI()
 }
 function setTheme(x){settings.theme=x;put(K.settings,settings);applySettings()}
-function setColorScheme(value){if(!["classic","ocean","forest","sunset","cyber"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
+function setColorScheme(value){if(!["classic","ocean","forest","sunset","cyber","neo"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
 function setSoundEnabled(enabled){settings.soundEnabled=!!enabled;put(K.settings,settings);applySettings();toast(enabled?"Interface sounds on":"Interface sounds muted")}
 function setDefaultMode(x){settings.defaultMode=x;put(K.settings,settings);setMode(x)}
 function updateTheme(){document.getElementById("lightBtn").classList.toggle("active",settings.theme==="light");document.getElementById("darkBtn").classList.toggle("active",settings.theme==="dark")}
@@ -574,23 +590,23 @@ function parseQuizInput(raw){
 }
 
 function parseQuiz(data){
- let qs=[],secs=[],name="Imported CBQ",duration=0,hasDuration=false;
+ let qs=[],secs=[],name="Untitled quiz",duration=0,hasDuration=false;
  if(Array.isArray(data)){
    qs=data.map(q=>normalize(q));
  }else if(data&&Array.isArray(data.sections)){
-   name=data.name||name;
+   name=cleanQuizTitle(data.name||name);
    data.sections.forEach(s=>{
      if(!Array.isArray(s.questions))throw Error("A section is missing its questions array.");
      s.questions.forEach(q=>qs.push(normalize(q,s)));
      if(s.timeMinutes!=null){duration+=Number(s.timeMinutes||0);hasDuration=true}
-     secs.push({name:s.name||"General",timeMinutes:s.timeMinutes,marks:s.marks,negativeMarks:s.negativeMarks});
+     secs.push({name:cleanSectionTitle(s.name),timeMinutes:s.timeMinutes,marks:s.marks,negativeMarks:s.negativeMarks});
    });
    if(data.timeMinutes!=null){duration=Number(data.timeMinutes);hasDuration=true}
  }else throw Error("Use a flat JSON array or an object containing sections.");
  if(Array.isArray(data)&&data.timeMinutes!=null){duration=Number(data.timeMinutes);hasDuration=true}
  if(!qs.length)throw Error("No questions found.");
  if(!hasDuration)duration=settings.defaultDuration||5;
- return {name,questions:qs,sections:secs,durationMinutes:clampDurationMinutes(duration)};
+ return {name:cleanQuizTitle(name),questions:qs,sections:secs,durationMinutes:clampDurationMinutes(duration)};
 }
 function openImporter(){document.getElementById("importer").classList.add("show");document.getElementById("jsonInput").value="";document.getElementById("jsonStatus").textContent="";setTimeout(()=>document.getElementById("jsonInput").focus(),40)}
 function closeImporter(){document.getElementById("importer").classList.remove("show")}
@@ -1002,7 +1018,7 @@ function renderSpecialQuestion(q,opts){
      }
    };
    wrap.appendChild(input);opts.appendChild(wrap);
- }else if(q.type==="match"||q.type==="drag_drop"){
+ }else if(q.type==="match"){
    const chosen=answers[current]||[];
    const rights=q.pairs.map(p=>p.right);
    if(!matchOrders[current]){
@@ -1020,7 +1036,7 @@ function renderSpecialQuestion(q,opts){
    q.pairs.forEach((pair,i)=>{
      const row=document.createElement("div");row.className="match-row";
      const left=document.createElement("div");left.className="match-left";
-     left.innerHTML=esc(pair.left);
+     setQuizRichText(left,String(pair.left??""));
 
      const wrap=document.createElement("div");wrap.className="match-choice";
      const selected=chosen[i]||"";
@@ -1048,69 +1064,187 @@ function renderSpecialQuestion(q,opts){
        const ok=String(chosen[i]??"").trim().toLowerCase()===String(pair.right??"").trim().toLowerCase();
        row.classList.add(ok?"match-correct":"match-wrong");
        const label=document.createElement("div");label.className="match-result-label";label.textContent=ok?"✓ Correct":"✕ Incorrect";
-       row.append(left,wrap,label);
-     }else row.append(left,wrap);
+       wrap.appendChild(label);
+     }
+     row.append(left,wrap);
      grid.appendChild(row);
    });
    opts.appendChild(grid);
    renderAllQuizMath(grid);
-   if(q.type==="drag_drop"){
-     const hint=document.createElement("div");hint.className="drag-hint";hint.textContent="↕ Match each item using the selectors.";opts.appendChild(hint);
-   }
    if(mode==="practice"){
      const check=document.createElement("button");
      check.type="button";check.className="btn primary match-check-btn";
      check.textContent="✓ Check matches";
-     check.onclick=()=>{if(!answerIsPresent(answers[current],q)){toast("Complete every match first");return}checkedQuestions.add(current);render();saveSessionSoon()};
+     check.onclick=()=>{if(!answerIsPresent(answers[current],q)){toast("Complete every match first");return}checkedQuestions.add(current);render();answerToast(isQuestionCorrect(q,answers[current]));saveSessionSoon()};
      opts.appendChild(check);
    }
- }else if(q.type==="ordering"){
-   const currentOrder=Array.isArray(answers[current])&&answers[current].length?answers[current]:[...q.options];
+ }else if(q.type==="drag_drop"){
+    const chosen=Array.isArray(answers[current])?[...answers[current]]:Array(q.pairs.length).fill("");
+    const rights=q.pairs.map(p=>p.right);
+    if(!matchOrders[current]){
+      const indexed=rights.map((right,i)=>({right,i}));
+      for(let i=indexed.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indexed[i],indexed[j]]=[indexed[j],indexed[i]]}
+      matchOrders[current]=indexed.map(x=>x.right);
+      saveSessionSoon();
+    }
+    const pool=document.createElement("div");pool.className="kanban-pool";
+    const board=document.createElement("div");board.className="kanban-board";
+    let dragRight="";
+    const renderBoard=()=>{
+      const used=new Set(chosen.filter(Boolean));
+      pool.innerHTML="";board.innerHTML="";
+      const heading=document.createElement("div");heading.className="kanban-heading";
+      heading.innerHTML='<span>Drag a tile onto a slot</span><small>'+(used.size)+' / '+q.pairs.length+' placed</small>';
+      board.appendChild(heading);
+      const label=document.createElement("div");label.className="kanban-label";label.textContent="Tiles";
+      pool.appendChild(label);
+      matchOrders[current].forEach(right=>{
+        const tile=document.createElement("div");tile.className="kanban-tile"+(used.has(right)?" is-used":"");
+        tile.draggable=!used.has(right);setQuizRichText(tile,String(right));
+        tile.addEventListener("dragstart",e=>{dragRight=right;e.dataTransfer.setData("text/plain",right);e.dataTransfer.effectAllowed="move";tile.classList.add("is-dragging")});
+        tile.addEventListener("dragend",()=>tile.classList.remove("is-dragging"));
+        pool.appendChild(tile);
+      });
+      q.pairs.forEach((pair,i)=>{
+        const slot=document.createElement("div");slot.className="kanban-slot"+(chosen[i]?" is-filled":"");
+        const card=document.createElement("div");card.className="kanban-slot-card";
+        const left=document.createElement("div");left.className="kanban-left";setQuizRichText(left,String(pair.left));
+        const drop=document.createElement("div");drop.className="kanban-drop";
+        const text=document.createElement("span");text.textContent=chosen[i]?chosen[i]:"Drop here";
+        const release=document.createElement("button");release.type="button";release.className="kanban-clear";release.textContent="×";
+        release.hidden=!chosen[i];release.addEventListener("click",e=>{e.stopPropagation();chosen[i]="";answers[current]=chosen;checkedQuestions.delete(current);saveSessionSoon();renderBoard()});
+        drop.append(text,release);
+        slot.append(left,drop);
+        slot.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move";slot.classList.add("is-target")});
+        slot.addEventListener("dragleave",()=>slot.classList.remove("is-target"));
+        slot.addEventListener("drop",e=>{
+          e.preventDefault();slot.classList.remove("is-target");
+          const value=dragRight||e.dataTransfer.getData("text/plain");
+          if(!value||used.has(value)&&value!==chosen[i])return;
+          q.pairs.forEach((_,j)=>{if(chosen[j]===value)chosen[j]=""});
+          chosen[i]=value;answers[current]=chosen;checkedQuestions.delete(current);saveSessionSoon();renderBoard();
+        });
+        drop.addEventListener("click",()=>{
+          const pick=matchOrders[current].find(x=>!used.has(x));
+          if(!pick)return;
+          chosen[i]=pick;answers[current]=chosen;checkedQuestions.delete(current);saveSessionSoon();renderBoard();
+        });
+        if(mode==="practice"&&checkedQuestions.has(current)){
+          const ok=String(chosen[i]||"").trim().toLowerCase()===String(pair.right||"").trim().toLowerCase();
+          slot.classList.add(ok?"match-correct":"match-wrong");
+        }
+        board.appendChild(slot);
+      });
+      renderAllQuizMath(pool);renderAllQuizMath(board);
+    };
+    renderBoard();opts.append(pool,board);
+    if(mode==="practice"){
+      const check=document.createElement("button");check.type="button";check.className="btn primary match-check-btn";
+      check.textContent="✓ Check matches";
+      check.onclick=()=>{if(!answerIsPresent(answers[current],q)){toast("Complete every match first");return}checkedQuestions.add(current);render();answerToast(isQuestionCorrect(q,answers[current]));saveSessionSoon()};
+      opts.appendChild(check);
+    }
+  }else if(q.type==="ordering"){
+   const initial=Array.isArray(answers[current])&&answers[current].length?answers[current]:[...q.options];
+   const entries=initial.map((text,uid)=>({text,uid}));
+   const byUid=new Map(entries.map(e=>[String(e.uid),null]));
    const list=document.createElement("div");list.className="ordering-list";
    list.setAttribute("role","list");
    list.setAttribute("aria-label","Reorder the steps");
-   const moveItem=(from,to)=>{
-     if(from===to||to<0||to>=currentOrder.length)return;
-     const nextOrder=[...currentOrder];
-     const [moved]=nextOrder.splice(from,1);
-     nextOrder.splice(to,0,moved);
-     answers[current]=nextOrder;
+   const commit=()=>{
+     answers[current]=entries.map(e=>e.text);
      checkedQuestions.delete(current);
-     render();
-     const updatedItems=document.querySelectorAll("#options .order-item");
-     updatedItems.forEach(el=>el.classList.add("order-item-updated"));
      saveSessionSoon();
    };
-   currentOrder.forEach((item,i)=>{
+   const paintPositions=()=>{
+     entries.forEach((entry,i)=>{
+       const el=byUid.get(String(entry.uid));
+       const pos=el?.querySelector(".order-position");
+       if(pos)pos.textContent=String(i+1);
+       if(el)el.setAttribute("aria-label",`Step ${i+1}: ${entry.text}`);
+     });
+   };
+   const stepHeight=()=>{
+     const first=list.querySelector(".order-item");
+     return (first?first.getBoundingClientRect().height:46)+7;
+   };
+   // FLIP animation: every displaced card glides to its new slot while the
+   // dragged card follows the pointer, so earlier/later cards move together.
+   const moveWithFlip=(from,to,draggedUid)=>{
+     if(from===to||to<0||to>=entries.length)return;
+     const before=new Map([...list.children].map(el=>[el.dataset.uid,el.getBoundingClientRect().top]));
+     const [moved]=entries.splice(from,1);
+     entries.splice(to,0,moved);
+     entries.forEach(entry=>{
+       const el=byUid.get(String(entry.uid));
+       if(el)list.appendChild(el);
+     });
+     paintPositions();
+     [...list.children].forEach(el=>{
+       if(String(el.dataset.uid)===String(draggedUid))return;
+       const dy=(before.get(el.dataset.uid)??0)-el.getBoundingClientRect().top;
+       if(Math.abs(dy)>1){
+         el.style.transition="none";
+         el.style.transform=`translateY(${dy}px)`;
+         requestAnimationFrame(()=>{el.style.transition="";el.style.transform=""});
+       }
+     });
+     commit();
+   };
+   let dragState=null;
+   entries.forEach((entry,i)=>{
      const card=document.createElement("div");
      card.className="order-item";
-     card.draggable=true;
-     card.setAttribute("role","listitem");
+     card.dataset.uid=String(entry.uid);
      card.dataset.orderIndex=String(i);
+     card.setAttribute("role","listitem");
+     card.tabIndex=0;
      const position=document.createElement("span");position.className="order-position";position.textContent=String(i+1);
-     const content=document.createElement("div");content.className="order-content";setQuizRichText(content,String(item));
+     const content=document.createElement("div");content.className="order-content";setQuizRichText(content,String(entry.text));
      const handle=document.createElement("span");handle.className="order-handle";handle.setAttribute("aria-hidden","true");handle.textContent="⠿";
-     const controls=document.createElement("div");controls.className="order-controls";
-     const up=document.createElement("button");up.type="button";up.className="order-move";up.textContent="↑";up.setAttribute("aria-label",`Move item ${i+1} up`);up.disabled=i===0;up.onclick=()=>moveItem(i,i-1);
-     const down=document.createElement("button");down.type="button";down.className="order-move";down.textContent="↓";down.setAttribute("aria-label",`Move item ${i+1} down`);down.disabled=i===currentOrder.length-1;down.onclick=()=>moveItem(i,i+1);
-     controls.append(up,down);
-     card.append(handle,position,content,controls);
-     card.ondragstart=e=>{
-       e.dataTransfer.setData("text/plain",String(i));
-       e.dataTransfer.effectAllowed="move";
+     card.append(handle,position,content);
+     byUid.set(String(entry.uid),card);
+     card.addEventListener("pointerdown",e=>{
+       if(examFinished||e.button>0)return;
+       const idx=entries.findIndex(x=>x.uid===entry.uid);
+       dragState={uid:entry.uid,pointerId:e.pointerId,startY:e.clientY,startIndex:idx,index:idx,card};
+       card.setPointerCapture(e.pointerId);
        card.classList.add("is-dragging");
-     };
-     card.ondragend=()=>card.classList.remove("is-dragging");
-     card.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect="move";card.classList.add("is-drop-target")};
-     card.ondragleave=e=>{if(!card.contains(e.relatedTarget))card.classList.remove("is-drop-target")};
-     card.ondrop=e=>{
        e.preventDefault();
-       const from=Number(e.dataTransfer.getData("text/plain"));
-       card.classList.remove("is-drop-target");
-       moveItem(from,i);
+     });
+     card.addEventListener("pointermove",e=>{
+       if(!dragState||dragState.pointerId!==e.pointerId)return;
+       const delta=e.clientY-dragState.startY,step=stepHeight();
+       const target=Math.max(0,Math.min(entries.length-1,dragState.startIndex+Math.round(delta/step)));
+       if(target!==dragState.index){
+         moveWithFlip(dragState.index,target,dragState.uid);
+         dragState.index=target;
+       }
+       const residual=delta-(target-dragState.startIndex)*step;
+       dragState.card.style.transform=`translateY(${residual}px) scale(1.02)`;
+     });
+     const endDrag=e=>{
+       if(!dragState||dragState.pointerId!==e.pointerId)return;
+       dragState.card.classList.remove("is-dragging");
+       dragState.card.style.transform="";
+       try{dragState.card.releasePointerCapture(e.pointerId)}catch{}
+       dragState=null;
+       render();
      };
+     card.addEventListener("pointerup",endDrag);
+     card.addEventListener("pointercancel",endDrag);
+     card.addEventListener("keydown",e=>{
+       if(examFinished||!(e.altKey&&(e.key==="ArrowUp"||e.key==="ArrowDown")))return;
+       e.preventDefault();
+       const idx=entries.findIndex(x=>x.uid===entry.uid);
+       const to=idx+(e.key==="ArrowUp"?-1:1);
+       if(to<0||to>=entries.length)return;
+       moveWithFlip(idx,to,entry.uid);
+       requestAnimationFrame(()=>card.focus({preventScroll:true}));
+     });
      list.appendChild(card);
    });
+   paintPositions();
    opts.appendChild(list);
  }else{
    q.options.forEach((text,i)=>{
@@ -1264,6 +1398,9 @@ function examflowKeyboardHandler(e){
       moveResultQuestion(e.key==="ArrowRight"?1:-1);
       return;
     }
+    if(e.key===" "||e.key==="Enter"){
+      e.preventDefault();flipResultCard();return;
+    }
     if(e.shiftKey&&lower==="r"){e.preventDefault();retakeLastTest();return}
     if(e.shiftKey&&lower==="c"){e.preventDefault();showView("home");return}
     return;
@@ -1312,13 +1449,11 @@ function saveVisibleCBQFlashcard(target){
     if(questions[current])Flashcards.saveQuestion(questions[current],examName);
     return;
   }
-  const row=target?.closest?.(".result-question")||document.querySelector("#resultQuestions .result-question.keyboard-current")||document.querySelector("#resultQuestions .result-question.open");
+  const row=target?.closest?.(".result-question")||document.querySelector("#resultQuestions .result-question.is-active")||document.querySelector("#resultQuestions .result-question[data-question-index]");
   const index=Number(row?.dataset.questionIndex);
   if(row&&Number.isInteger(index)&&lastResultSnapshot?.questions[index])Flashcards.saveQuestion(lastResultSnapshot.questions[index],lastResultSnapshot.name);
-  else toast("Open a result question or select it with the arrow keys, then press F.");
+  else toast("Open a result card or select it with the arrow keys, then press F.");
 }
-
-
 /* Lightweight click pulse: visual confirmation for every interactive button */
 document.addEventListener("pointerdown",e=>{
   const b=e.target.closest("button,.btn,.modebtn,.preset-btn,.bookmark,.qbtn");
@@ -1441,6 +1576,102 @@ function renderQuestionNavigation(container,buttonClass,onSelect){
   });
 }
 
+function correctAnswerLabel(q){
+  if(!q) return "";
+  if(q.type==="fill_blank") return (q.acceptedAnswers||[q.answer]).filter(v=>String(v??"").trim()!=="").join(" / ");
+  if(q.type==="match"||q.type==="drag_drop") return (q.pairs||[]).map(p=>`${String(p.left??"").trim()} → ${String(p.right??"").trim()}`).join("\n");
+  if(q.type==="ordering") return (q.answer||[]).map((v,i)=>`${i+1}. ${String(v??"").trim()}`).join("\n");
+  if(q.type==="true_false") return String(q.answer??"").trim();
+  if(Array.isArray(q.options)&&q.options.length){
+    const idx = typeof q.answer==="number" ? q.answer : (/^[A-Z]$/i.test(String(q.answer||"").trim()) ? String(q.answer).trim().toUpperCase().charCodeAt(0)-65 : q.options.findIndex(o=>String(o).trim()===String(q.answer??"").trim()));
+    if(idx>=0 && idx<q.options.length) return `${String.fromCharCode(65+idx)}. ${String(q.options[idx]??"").trim()}`;
+  }
+  if(Array.isArray(q.answer)) return q.answer.map(x=>String(x??"").trim()).join(", ");
+  return String(q.answer??"").trim();
+}
+function renderAnswerStackAnswer(container,q){
+  container.innerHTML="";
+  if(!q)return;
+  if(q.type==="ordering"&&Array.isArray(q.answer)&&q.answer.length){
+    const steps=document.createElement("div");steps.className="answer-stack-steps";
+    q.answer.forEach((item,i)=>{
+      const row=document.createElement("div");row.className="answer-stack-step";
+      const num=document.createElement("span");num.className="answer-stack-step-num";num.textContent=String(i+1);
+      const text=document.createElement("span");text.className="answer-stack-step-text";setQuizRichText(text,String(item??""));
+      row.append(num,text);steps.appendChild(row);
+    });
+    container.appendChild(steps);
+    return;
+  }
+  if((q.type==="match"||q.type==="drag_drop")&&Array.isArray(q.pairs)&&q.pairs.length){
+    const pairs=document.createElement("div");pairs.className="answer-stack-pairs";
+    q.pairs.forEach(p=>{
+      const row=document.createElement("div");row.className="answer-stack-pair";
+      const left=document.createElement("span");left.className="answer-stack-pair-left";setQuizRichText(left,String(p.left??""));
+      const arrow=document.createElement("span");arrow.className="answer-stack-pair-arrow";arrow.textContent="→";
+      const right=document.createElement("span");right.className="answer-stack-pair-right";setQuizRichText(right,String(p.right??""));
+      row.append(left,arrow,right);pairs.appendChild(row);
+    });
+    container.appendChild(pairs);
+    return;
+  }
+  if(q.type==="fill_blank"){
+    const vals=(q.acceptedAnswers||[q.answer]).filter(v=>String(v??"").trim()!=="");
+    const row=document.createElement("div");row.className="answer-stack-blanks";
+    vals.forEach(v=>{
+      const chip=document.createElement("span");chip.className="answer-stack-blank";setQuizRichText(chip,String(v));row.appendChild(chip);
+    });
+    container.appendChild(row);
+    return;
+  }
+  setQuizRichText(container,correctAnswerLabel(q)||"—");
+}
+function renderAnswerStack(){
+  const list=document.getElementById("answerStackList");
+  const doneEl=document.getElementById("answerStackDone");
+  const totalEl=document.getElementById("answerStackTotal");
+  if(!list) return;
+  const total=questions.length;
+  applyAnswerStackState();
+  // Practice mode only: add a stack frame once the user has viewed that answer.
+  const frames=mode==="practice"&&total
+    ? questions.map((q,i)=>({q,i})).filter(({q,i})=>checkedQuestions.has(i))
+    : [];
+  if(doneEl) doneEl.textContent=String(frames.length);
+  if(totalEl) totalEl.textContent=String(total);
+  list.innerHTML="";
+  if(!total||!frames.length){
+    const empty=document.createElement("div");
+    empty.className="answer-stack-empty";
+    empty.textContent=total?"View an answer to add it to the stack.":"Load a quiz to build your answer stack.";
+    list.appendChild(empty);
+    return;
+  }
+  frames.forEach(({q,i})=>{
+    const item=document.createElement("button");
+    item.type="button";
+    item.className="answer-stack-item"+(i===current?" is-current":"")+(answerIsPresent(answers[i],q)?" is-done":"");
+    item.dataset.index=String(i);
+    item.onclick=()=>{current=i;render();saveSessionSoon();};
+    const top=document.createElement("div");
+    top.className="answer-stack-item-top";
+    const num=document.createElement("span");
+    num.className="answer-stack-num";
+    num.textContent=`Q${i+1}`;
+    const status=document.createElement("span");
+    status.className="answer-stack-status";
+    status.textContent="DONE";
+    top.append(num,status);
+    const ans=document.createElement("div");
+    ans.className="answer-stack-answer quiz-rich-text";
+    renderAnswerStackAnswer(ans,q);
+    item.append(top,ans);
+    list.appendChild(item);
+  });
+  renderAllQuizMath(list);
+  const active=list.querySelector(".answer-stack-item.is-current");
+  if(active) active.scrollIntoView({block:"nearest"});
+}
 function render(){
  updateModeUI();
  if(!questions.length){
@@ -1449,6 +1680,7 @@ function render(){
    const emptyHint=document.getElementById("hintCard");if(emptyHint)emptyHint.hidden=true;
    document.getElementById("options").innerHTML="";document.getElementById("qgrid").innerHTML="";
    document.getElementById("progressText").textContent="0 / 0";document.getElementById("progressBar").style.width="0%";
+   renderAnswerStack();
    const copyQuestionBtn=document.getElementById("copyQuestionBtn");
    if(copyQuestionBtn)copyQuestionBtn.disabled=true;
    document.getElementById('deleteQuestionBtn').disabled=true;
@@ -1482,9 +1714,7 @@ function render(){
  fb.removeAttribute("data-result");
  if(mode==="practice"&&checkedQuestions.has(current)){
    const hasAnswer=answerIsPresent(answers[current],q),correct=hasAnswer&&isQuestionCorrect(q,answers[current]);
-   fb.textContent=hasAnswer?(correct?"✓ Correct":"✕ Incorrect — check the answer below"):"";
-   fb.style.color="";
-   if(hasAnswer)fb.dataset.result=correct?"correct":"wrong";
+   fb.textContent="";fb.style.color="";
    applyVerifiedAnswerStyles(q,answers[current]);
    showPracticeAnswerPanel(q);
    ex.style.display="block";setQuizExplanation(ex,q.explanation&&q.note?q.explanation+"\n\n"+q.note:(q.explanation||q.note||""),true);
@@ -1493,10 +1723,12 @@ function render(){
  bookmark.innerHTML=`<svg class="ui-icon"><use href="#icon-bookmark"/></svg>${reviews.has(current)?"Marked":"Review"}`;
  bookmark.classList.toggle("saved",reviews.has(current));
  document.getElementById("prevBtn").disabled=current===0;document.getElementById("nextBtn").textContent=current===questions.length-1?"Finish":"Next →";
- document.getElementById("answeredCount").textContent=count;document.getElementById("reviewCount").textContent=reviews.size;
+ const answeredCountEl=document.getElementById("answeredCount"); if(answeredCountEl) answeredCountEl.textContent=count;
+ const reviewCountEl=document.getElementById("reviewCount"); if(reviewCountEl) reviewCountEl.textContent=reviews.size;
  document.getElementById("progressText").textContent=`${count} / ${questions.length}`;document.getElementById("progressBar").style.width=(count/questions.length*100)+"%";
+ renderAnswerStack();
  const grid=document.getElementById("qgrid");
- renderQuestionNavigation(grid,"qbtn",index=>{current=index;render();saveSessionSoon()});
+ if(grid) renderQuestionNavigation(grid,"qbtn",index=>{current=index;render();saveSessionSoon()});
  document.getElementById("options").querySelectorAll("button,input,select").forEach(el=>el.disabled=examFinished);
  ["prevBtn","viewAnswerBtn","nextBtn","bookmark"].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=examFinished});
  const copyQuestionBtn=document.getElementById("copyQuestionBtn");
@@ -1538,8 +1770,10 @@ function deleteCurrentQuestion(){
    }
    sessionId=null;examId=null;examName='No quiz loaded';
    document.getElementById('feedback').textContent='';document.getElementById('explanation').style.display='none';
-   document.getElementById('answeredCount').textContent='0';document.getElementById('reviewCount').textContent='0';
-   document.getElementById('examProgressGrid').innerHTML='';updateTimerUI();
+   const ac=document.getElementById('answeredCount'); if(ac) ac.textContent='0';
+   const rc=document.getElementById('reviewCount'); if(rc) rc.textContent='0';
+   const pg=document.getElementById('examProgressGrid'); if(pg) pg.innerHTML='';
+   renderAnswerStack();updateTimerUI();
  }else{
    const progress=answers.filter((answer,i)=>answerIsPresent(answer,questions[i])).length,today=studyDateKey(Date.now());
    put(K.study,get(K.study,[]).filter(item=>item.sessionId!==sessionId||item.date!==today||progress>0).map(item=>item.sessionId===sessionId?{...item,total:questions.length,answered:item.date===today?progress:Math.min(item.answered,questions.length)}:item));
@@ -1581,12 +1815,13 @@ function saveSession(force){
 let saveTimer;function saveSessionSoon(){clearTimeout(saveTimer);saveTimer=setTimeout(saveSession,120)}
 function renderSessions(){
  const el=document.getElementById("sessionList"),ss=get(K.sessions,[]);
+ if(!el)return;
  el.innerHTML=ss.length?ss.slice(0,20).map(s=>`<div class="session-item"><button class="session-load" onclick="restoreSession('${s.id}')" title="${esc(s.name)}">${esc(s.name)} · ${studyProgress(s)}/${s.questions.length}</button><button class="session-delete" onclick="deleteSession('${s.id}')">×</button></div>`).join(""):'<div class="empty">No saved sessions.</div>';
 }
 function restoreSession(sid){
  const s=get(K.sessions,[]).find(x=>x.id===sid);if(!s)return;
  deletedSessionIds.delete(sid);
- sessionId=s.id;examId=s.examId||s.id;examName=s.name;questions=s.questions;answers=s.answers||Array(questions.length).fill(null);reviews=new Set(s.reviews||[]);checkedQuestions=new Set(s.checkedQuestions||[]);matchOrders=s.matchOrders||{};current=Math.min(s.current||0,questions.length-1);seconds=s.seconds===0?0:Math.min(60*60,Math.max(1,s.seconds||5*60));quizDurationMinutes=clampDurationMinutes(s.quizDurationMinutes||Math.ceil(Math.max(seconds,1)/60));timerState.examSeconds=Number.isFinite(s.examTimerSeconds)?s.examTimerSeconds:seconds;timerState.practiceSeconds=Number.isFinite(s.practiceTimerSeconds)?s.practiceTimerSeconds:5*60;timerState.running=!!(s.timerRunning??s.practiceTimerRunning)&&!s.examFinished;examFinished=!!s.examFinished;mode=s.mode||settings.defaultMode;sections=s.sections||[];registerActiveExam();
+ sessionId=s.id;examId=s.examId||s.id;examName=cleanQuizTitle(s.name);questions=s.questions;answers=s.answers||Array(questions.length).fill(null);reviews=new Set(s.reviews||[]);checkedQuestions=new Set(s.checkedQuestions||[]);matchOrders=s.matchOrders||{};current=Math.min(s.current||0,questions.length-1);seconds=s.seconds===0?0:Math.min(60*60,Math.max(1,s.seconds||5*60));quizDurationMinutes=clampDurationMinutes(s.quizDurationMinutes||Math.ceil(Math.max(seconds,1)/60));timerState.examSeconds=Number.isFinite(s.examTimerSeconds)?s.examTimerSeconds:seconds;timerState.practiceSeconds=Number.isFinite(s.practiceTimerSeconds)?s.practiceTimerSeconds:5*60;timerState.running=!!(s.timerRunning??s.practiceTimerRunning)&&!s.examFinished;examFinished=!!s.examFinished;mode=s.mode||settings.defaultMode;sections=s.sections||[];registerActiveExam();
  if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;showView("exam");render();toast("Session restored ✓")
 }
 function deleteSession(sid){
@@ -1612,9 +1847,11 @@ function savedQuizGroup(kind,sourceId){
 function renameSavedQuiz(kind,sourceId){
  const group=savedQuizGroup(kind,sourceId);if(!group){toast('This saved quiz is no longer available.');return}
  const entered=prompt('Edit saved quiz title',group.source.name||'Untitled quiz');if(entered===null)return;
- const name=entered.trim();
- if(!name){toast('Enter a quiz title.');return}
- if(name.length>160){toast('Keep the title under 160 characters.');return}
+ const raw=entered.trim();
+ if(!raw){toast('Enter a quiz title.');return}
+ if(raw.length>160){toast('Keep the title under 160 characters.');return}
+ if(typeof studyCleanLabel==="function"&&!studyCleanLabel(raw,"")){toast('Use a more descriptive title.');return}
+ const name=cleanQuizTitle(raw);
  if(name===group.source.name)return;
  const {quizId,sessionIds,resultIds}=group;
  put(K.sessions,get(K.sessions,[]).map(item=>sessionIds.has(item.id)?{...item,name}:item));
@@ -1637,7 +1874,7 @@ function deleteSavedQuiz(kind,sourceId){
    questions=[];answers=[];reviews=new Set();checkedQuestions=new Set();matchOrders={};sections=[];current=0;sessionId=null;examId=null;examFinished=false;examName='No quiz loaded';
    document.getElementById('practiceAnswerPanel')?.remove();
    document.getElementById('feedback').textContent='';document.getElementById('explanation').style.display='none';
-   document.getElementById('answeredCount').textContent='0';document.getElementById('reviewCount').textContent='0';document.getElementById('examProgressGrid').innerHTML='';
+   const _ac=document.getElementById('answeredCount'); if(_ac) _ac.textContent='0';const _rc=document.getElementById('reviewCount'); if(_rc) _rc.textContent='0';const _pg=document.getElementById('examProgressGrid'); if(_pg) _pg.innerHTML='';renderAnswerStack();
    const title=document.getElementById('examTitle');if(title)title.textContent=examName;
    syncExamTitleBar();updateTimerUI();render();
  }
@@ -1782,16 +2019,33 @@ function setResultFilter(f){
  document.querySelectorAll("#testResultsView .filter-btn").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));
  renderResultQuestions();
 }
+function resultStatusFor(q){
+  return !answerIsPresent(q.selected,q)?"skip":isQuestionCorrect(q,q.selected)?"correct":"wrong";
+}
+let resultReviewIndex=0,resultReviewFlipped=false;
+function showResultCard(){
+  const cards=[...document.querySelectorAll("#resultQuestions .result-question")];
+  const position=document.getElementById("reviewPosition"),bar=document.getElementById("reviewProgress"),flip=document.getElementById("resultFlip");
+  if(!cards.length){if(position)position.textContent="0 / 0";if(bar)bar.style.width="0%";return}
+  resultReviewIndex=Math.max(0,Math.min(cards.length-1,resultReviewIndex));
+  cards.forEach((card,i)=>{
+    card.hidden=i!==resultReviewIndex;
+    card.classList.toggle("is-active",i===resultReviewIndex);
+    card.classList.toggle("is-flipped",i===resultReviewIndex&&resultReviewFlipped);
+  });
+  if(position)position.textContent=(resultReviewIndex+1)+" / "+cards.length;
+  if(bar)bar.style.width=((resultReviewIndex+1)/cards.length*100)+"%";
+  if(flip)flip.textContent=resultReviewFlipped?"Show question":"Flip card";
+  cards[resultReviewIndex].scrollIntoView({behavior:"smooth",block:"center"});
+}
+function flipResultCard(){
+  if(!document.querySelectorAll("#resultQuestions .result-question").length)return;
+  resultReviewFlipped=!resultReviewFlipped;showResultCard();
+}
 function moveResultQuestion(direction){
- const items=[...document.querySelectorAll("#resultQuestions .result-question")];
- if(!items.length)return;
- const active=document.querySelector("#resultQuestions .result-question.keyboard-current");
- let index=active?items.indexOf(active):(direction>0?-1:items.length);
- index=Math.max(0,Math.min(items.length-1,index+direction));
- items.forEach(item=>item.classList.remove("keyboard-current"));
- const target=items[index];
- target.classList.add("keyboard-current");
- target.scrollIntoView({behavior:"smooth",block:"center"});
+  const cards=[...document.querySelectorAll("#resultQuestions .result-question")];if(!cards.length)return;
+  resultReviewIndex=Math.max(0,Math.min(cards.length-1,resultReviewIndex+direction));
+  resultReviewFlipped=false;showResultCard();
 }
 function resultValueText(q,value){
  if(value==null)return "Not answered";
@@ -1840,58 +2094,55 @@ function saveResultFlashcard(button,index){
   button._savedTimer=setTimeout(()=>{button.classList.remove("is-saved");if(label)label.textContent="Save"},1600);
 }
 function renderResultQuestions(){
- if(!lastResultSnapshot)return;
- const result=lastResultSnapshot,select=document.getElementById("resultSectionFilter");
- const names=[...new Set(result.questions.map(q=>q.section||"General"))];
- const current=select.value;
- select.innerHTML='<option>All Sections</option>'+names.map(n=>`<option>${esc(n)}</option>`).join("");
- if(names.includes(current))select.value=current;
- const section=select.value;
- const qs=result.questions.map((q,i)=>({...q,index:i})).filter(q=>{
-   const selected=q.selected;
-   const status=!answerIsPresent(selected,q)?"skipped":isQuestionCorrect(q,selected)?"correct":"wrong";
-   const isReview=!!q.isReview;
-   return (resultFilter==="all"||resultFilter==="review"&&isReview||status===resultFilter)&&(section==="All Sections"||q.section===section);
- });
- document.getElementById("reviewShown").textContent=`(${qs.length} shown)`;
- const el=document.getElementById("resultQuestions");
- el.innerHTML=qs.length?qs.map(q=>{
-   const status=!answerIsPresent(q.selected,q)?"skip":isQuestionCorrect(q,q.selected)?"correct":"wrong";
-   const isReview=!!q.isReview;
-   const selected=resultValueText(q,q.selected);
-   const correct=correctValueText(q);
-   return `<div class="result-question ${status}" data-question-index="${q.index}" onclick="selectResultQuestion(this)">
-     <div class="result-qno">${q.index+1}</div>
-     <div>
-       <div class="result-qmeta">SECTION ${esc(q.section||"GENERAL")} <span style="margin-left:5px">· ${status==="correct"?"✓ Correct +"+q.marks:status==="wrong"?"× Wrong":"Skipped"}</span>${isReview?'<span class="result-mark" aria-label="Marked for review">⚑ Marked for review</span>':""}</div>
-       <div class="result-qtext">${esc(q.text)}</div>
-              <div class="result-answer">Your answer: <strong>${selected}</strong>${status!=="correct"?` · Correct: <strong>${correct}</strong>`:""}</div>
-       <div class="result-detail">
-         ${q.image?`<img class="result-question-image" src="${esc(q.image)}" alt="Question image">`:""}
-         <strong>Options / Items</strong>
-         <div style="margin-top:5px">${optionsHtml(q)}</div>
-         ${q.explanation?`<div class="result-explanation"><strong><svg class="ui-icon"><use href="#icon-lightbulb"/></svg> Explanation</strong><br><span class="result-explanation-text">${esc(q.explanation)}</span></div>`:""}
-         <button class="btn save-flashcard" title="Save this question as a flashcard (F)" onclick="event.stopPropagation();saveResultFlashcard(this,${q.index})"><svg class="ui-icon"><use href="#icon-bookmark"/></svg><span class="save-flashcard-label">Save</span> <kbd>F</kbd></button>
-       </div>
-     </div>
-     
-   </div>`;
- }).join(""):'<div class="empty">No questions match this filter.</div>';
- el.querySelectorAll(".result-question").forEach(row=>{
-    const q=result.questions[Number(row.dataset.questionIndex)];
-    if(!q)return;
+  if(!lastResultSnapshot)return;
+  const result=lastResultSnapshot,select=document.getElementById("resultSectionFilter");
+  const names=[...new Set(result.questions.map(q=>q.section||"General"))];
+  const current=select.value;
+  select.innerHTML='<option>All Sections</option>'+names.map(n=>'<option>'+esc(n)+'</option>').join("");
+  if(names.includes(current))select.value=current;
+  const section=select.value;
+  const qs=result.questions.map((q,i)=>({...q,index:i})).filter(q=>{
+    const status=resultStatusFor(q);
+    return (resultFilter==="all"||resultFilter==="review"&&q.isReview||status===resultFilter)&&(section==="All Sections"||q.section===section);
+  });
+  document.getElementById("reviewShown").textContent="("+qs.length+" shown)";
+  const el=document.getElementById("resultQuestions");
+  resultReviewIndex=0;resultReviewFlipped=false;
+  el.innerHTML=qs.length?qs.map(q=>{
+    const status=resultStatusFor(q);
+    const label=status==="correct"?"✓ Correct +"+q.marks:status==="wrong"?"× Wrong":"— Skipped";
+    const selected=resultValueText(q,q.selected),correct=correctValueText(q);
+    return '<article class="result-question '+status+'" data-question-index="'+q.index+'">'+
+      '<div class="result-flip-card">'+
+        '<div class="result-face result-face-front">'+
+          '<div class="result-card-label">Question '+(q.index+1)+' · '+esc(q.section||"General")+' <span class="result-chip '+status+'">'+label+'</span>'+(q.isReview?'<span class="result-mark">⚑ Marked</span>':"")+'</div>'+
+          '<div class="result-qtext"></div>'+
+          '<div class="result-options">'+optionsHtml(q)+'</div>'+
+          '<div class="result-answer">Your answer: <strong>'+selected+'</strong></div>'+
+        '</div>'+
+        '<div class="result-face result-face-back">'+
+          '<div class="result-card-label">Answer & explanation</div>'+
+          '<div class="result-correct"><strong>'+correct+'</strong></div>'+
+          '<div class="result-explanation"><span class="result-explanation-text"></span></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="result-detail"><button class="btn save-flashcard" type="button" title="Save this card as a flashcard (F)" onclick="event.stopPropagation();saveResultFlashcard(this,'+q.index+')"><svg class="ui-icon"><use href="#icon-bookmark"/></svg><span class="save-flashcard-label">Save</span> <kbd>F</kbd></button></div>'+
+    '</article>';
+  }).join(""):'<div class="empty">No questions match this filter.</div>';
+  el.querySelectorAll(".result-question").forEach(row=>{
+    const q=result.questions[Number(row.dataset.questionIndex)];if(!q)return;
     setQuizRichText(row.querySelector(".result-qtext"),q.text||"");
-    setQuizRichText(row.querySelector(".result-explanation-text"),q.explanation||"");
+    const ex=row.querySelector(".result-explanation-text");if(ex)setQuizRichText(ex,q.explanation||"");
     const options=q.options||[];
     row.querySelectorAll(".result-option-text").forEach((node,i)=>{if(options[i]!==undefined)node.innerHTML=renderQuizInlineMarkdown(String(options[i]))});
   });
-  renderAllQuizMath(el);
+  renderAllQuizMath(el);showResultCard();
 }
 function selectResultQuestion(row){
- document.querySelectorAll("#resultQuestions .keyboard-current").forEach(item=>item.classList.remove("keyboard-current"));
- row.classList.add("keyboard-current");row.classList.toggle("open");
+  const cards=[...document.querySelectorAll("#resultQuestions .result-question")];
+  const index=cards.indexOf(row);if(index<0)return;
+  resultReviewIndex=index;resultReviewFlipped=false;showResultCard();
 }
-
 function practiceMarkedQuestions(){
  if(!lastResultSnapshot)return;
  const marked=[...new Set(lastResultSnapshot.reviews||[])]
@@ -2091,7 +2342,7 @@ function startPlan(pid){
  const p=get(K.plans,[]).find(x=>x.id===pid);if(!p)return;if(!p.json){toast("No quiz JSON attached to this plan");return}
  const q=parseQuiz(JSON.parse(p.json));questions=prepareShuffledQuiz(q.questions);sections=q.sections;examName=q.name||p.name;examId=p.examId||p.id;quizDurationMinutes=clampDurationMinutes(q.durationMinutes,settings.defaultDuration||5);answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;sessionId=null;mode=settings.defaultMode;examFinished=false;
  startLoadedExamTimer();registerActiveExam({source:"planned",plannedDate:p.date,plannedTime:p.time,name:p.name});
- if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;showView("exam");render();setTimeout(applyQuestionSidebarState,50);saveSession();toast("Planned test loaded ✓")
+ if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;showView("exam");render();setTimeout(()=>{applyQuestionSidebarState();applyAnswerStackState()},50);saveSession();toast("Planned test loaded ✓")
 }
 function deletePlan(pid){put(K.plans,get(K.plans,[]).filter(x=>x.id!==pid));renderPlans()}
 async function importDataFile(event){
@@ -2289,6 +2540,61 @@ function renderExamDeadline(){
 }
 if(!window.examflowDeadlineInterval)window.examflowDeadlineInterval=setInterval(renderExamDeadline,30000);
 
+/* Correct-answer stack toggle */
+const ANSWER_STACK_KEY="examflow_answer_stack_open";
+function getAnswerStackState(){
+  try{return QuizStorage.getItem(ANSWER_STACK_KEY)!=="false"}catch{return true}
+}
+function setAnswerStackState(open){
+  try{QuizStorage.setItem(ANSWER_STACK_KEY,open?"true":"false")}catch{}
+}
+const COMPACT_PALETTES_QUERY="(max-width:1180px)";
+let compactPalettes=false,narrowStackOpen=false,narrowQuestionsOpen=false;
+function answerStackIsOpen(){return compactPalettes?narrowStackOpen:getAnswerStackState()}
+function questionPaletteIsOpen(){return compactPalettes?narrowQuestionsOpen:getQuestionSidebarState()}
+function syncPaletteBackdrop(){
+  const b=document.querySelector(".exam-progress-backdrop");
+  if(!b)return;
+  const open=compactPalettes&&(narrowStackOpen||narrowQuestionsOpen);
+  b.classList.toggle("open",open);
+  b.setAttribute("aria-hidden",String(!open));
+}
+function syncCompactPalettes(){
+  const compact=!!(window.matchMedia&&window.matchMedia(COMPACT_PALETTES_QUERY).matches);
+  const changed=compact!==compactPalettes;
+  compactPalettes=compact;
+  document.body.classList.toggle("compact-palettes",compact);
+  if(changed){narrowStackOpen=false;narrowQuestionsOpen=false}
+  applyAnswerStackState();
+  applyQuestionSidebarState();
+}
+function closeCompactPalettes(){
+  if(!compactPalettes){toggleQuestionProgress();return}
+  narrowStackOpen=false;narrowQuestionsOpen=false;
+  applyAnswerStackState();
+  applyQuestionSidebarState();
+}
+function applyAnswerStackState(){
+  // The answer stack is a practice-only learning aid; exam mode never reveals answers.
+  const practice=mode==="practice";
+  const open=practice&&answerStackIsOpen();
+  document.body.classList.toggle("exam-mode",!practice);
+  document.body.classList.toggle("stack-hidden",!open);
+  const btn=document.getElementById("answerStackBtn");
+  if(btn){btn.hidden=!practice;btn.setAttribute("aria-expanded",String(open))}
+  const panel=document.getElementById("answerStackPanel");
+  if(panel){panel.setAttribute("aria-hidden",String(!open));panel.inert=!open}
+  syncPaletteBackdrop();
+}
+function toggleAnswerStack(){
+  if(compactPalettes){
+    narrowStackOpen=!narrowStackOpen;
+    if(narrowStackOpen)narrowQuestionsOpen=false;
+  }else setAnswerStackState(!getAnswerStackState());
+  applyAnswerStackState();
+  applyQuestionSidebarState();
+}
+
 /* Question progress drawer */
 
 const QUESTION_SIDEBAR_KEY="examflow_question_sidebar_open";
@@ -2301,34 +2607,29 @@ function setQuestionSidebarState(open){
 }
 function applyQuestionSidebarState(){
   const d=document.getElementById("examProgressDrawer");
-  const b=document.querySelector(".exam-progress-backdrop");
   if(!d)return;
-  const open=getQuestionSidebarState();
+  const open=questionPaletteIsOpen();
   d.classList.toggle("open",open);
-  document.querySelector("#examView .main")?.classList.toggle("palette-open",open);
+  document.querySelector("#examView .main")?.classList.toggle("palette-open",open&&!compactPalettes);
   d.setAttribute("aria-hidden",String(!open));
   d.inert=!open;
   document.getElementById("examProgressBtn")?.setAttribute("aria-expanded",String(open));
-  if(b)b.classList.toggle("open",open);
-  if(b)b.setAttribute("aria-hidden",String(!open));
+  syncPaletteBackdrop();
   if(open)renderQuestionProgress();
 }
 
 function toggleQuestionProgress(){
   const d=document.getElementById("examProgressDrawer");
-  const b=document.querySelector(".exam-progress-backdrop");
   if(!d)return;
-  const open=!d.classList.contains("open");
-  setQuestionSidebarState(open);
-  d.classList.toggle("open",open);
-  document.querySelector("#examView .main")?.classList.toggle("palette-open",open);
-  d.setAttribute("aria-hidden",String(!open));
+  const wasOpen=questionPaletteIsOpen();
+  const open=!wasOpen;
+  if(compactPalettes){
+    narrowQuestionsOpen=open;
+    if(open)narrowStackOpen=false;
+  }else setQuestionSidebarState(open);
+  applyQuestionSidebarState();
+  applyAnswerStackState();
   if(!open&&d.contains(document.activeElement))document.getElementById("examProgressBtn")?.focus({preventScroll:true});
-  d.inert=!open;
-  document.getElementById("examProgressBtn")?.setAttribute("aria-expanded",String(open));
-  if(b)b.classList.toggle("open",open);
-  if(b)b.setAttribute("aria-hidden",String(!open));
-  if(open)renderQuestionProgress();
 }
 function renderQuestionProgress(){
   const grid=document.getElementById("examProgressGrid");
@@ -2529,14 +2830,32 @@ function showView(name){
  const activeNav={home:"navHome",exam:"navExam",planner:"navPlanner",settings:"navSettings",flashcards:"navFlashcards"}[name];
  if(activeNav)document.getElementById(activeNav).classList.add("active");
  if(name==="flashcards")Flashcards.refresh();
- if(name==="home"){renderHome();if(typeof renderTodos==='function')renderTodos();}if(name==="planner"){renderPlans();requestAnimationFrame(()=>{if(document.getElementById("plannerView")?.classList.contains("active"))renderPlannerCalendar()});renderPlannerTodos();renderExamDeadline();}if(name==="exam"){setTimeout(()=>{applyQuestionSidebarState();syncExamTitleBar()},0)}
+ if(name==="home"){renderHome();if(typeof renderTodos==='function')renderTodos();}if(name==="planner"){renderPlans();requestAnimationFrame(()=>{if(document.getElementById("plannerView")?.classList.contains("active"))renderPlannerCalendar()});renderPlannerTodos();renderExamDeadline();}if(name==="exam"){setTimeout(()=>{applyQuestionSidebarState();applyAnswerStackState();syncExamTitleBar()},0)}
  if(name==="settings"){QuizStorage.updatePanel();const feedback=document.getElementById("instantFeedback");if(feedback)feedback.checked=!!settings.instantFeedback;
  const duration=document.getElementById("defaultDuration");if(duration)duration.value=String(settings.defaultDuration||30);
  renderPromptSettings();updateTheme();updateModeUI()}
 }
 function toggleMobileNav(){document.body.classList.toggle("mobile-nav-open")}
 function closeMobileNav(){document.body.classList.remove("mobile-nav-open")}
-function toast(s){const x=document.getElementById("toast");x.classList.remove('study-suggestions');x.textContent=s;x.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>x.classList.remove("show"),2200)}
+function toast(s){
+  const x=document.getElementById("toast");
+  x.classList.remove('study-suggestions','answer-toast');x.removeAttribute('data-result');
+  x.textContent=s;x.classList.add("show");clearTimeout(window.tt);
+  window.tt=setTimeout(()=>x.classList.remove("show"),2200);
+}
+function answerToast(correct){
+  const x=document.getElementById("toast");
+  if(!x)return;
+  x.classList.remove('study-suggestions');
+  x.classList.add('answer-toast');
+  x.dataset.result=correct?"correct":"wrong";
+  x.innerHTML=`<span class="answer-toast-icon" aria-hidden="true">${correct?"✓":"✕"}</span><span class="answer-toast-body"><strong>${correct?"Correct":"Incorrect"}</strong><small>${correct?"Answer recorded — keep going.":"Check the correct answer and explanation below."}</small></span>`;
+  x.classList.add("show");clearTimeout(window.tt);
+  window.tt=setTimeout(()=>{
+    x.classList.remove("show");
+    setTimeout(()=>{if(!x.classList.contains("show")){x.classList.remove("answer-toast");x.removeAttribute("data-result")}},260);
+  },3000);
+}
 
 
 let examAudioCtx=null;
@@ -2619,7 +2938,7 @@ function viewPracticeAnswer(){
   const q=questions[current];
   checkedQuestions.add(current);
   render();
-
+  answerToast(answerIsPresent(answers[current],q)&&isQuestionCorrect(q,answers[current]));
   highlightCorrectAnswerForView(q);
   saveSessionSoon();
 }
@@ -2745,11 +3064,10 @@ function checkCurrentAnswer(){
  if(!answerIsPresent(chosen,q)){toast("Answer the question first");return}
  const wasChecked=checkedQuestions.has(current);
  checkedQuestions.add(current);
- if(!wasChecked&&mode==="practice")playAnswerSound(isQuestionCorrect(q,chosen));
- if(mode==="practice")render();
- else{
-   const fb=document.getElementById("feedback");fb.textContent="✓ Answer recorded";fb.style.color="var(--muted)";fb.removeAttribute("data-result");
- }
+ const correct=isQuestionCorrect(q,chosen);
+ if(!wasChecked&&mode==="practice")playAnswerSound(correct);
+ if(mode==="practice"){render();answerToast(correct)}
+ else toast("Answer recorded");
  saveSessionSoon();
  flashKey("Enter");
 }
@@ -2781,10 +3099,11 @@ setInterval(()=>{
   }
 },1000);
 
+if(window.matchMedia){const mq=window.matchMedia(COMPACT_PALETTES_QUERY);if(mq.addEventListener)mq.addEventListener("change",syncCompactPalettes);else if(mq.addListener)mq.addListener(syncCompactPalettes)}
 window.addEventListener("beforeunload",saveSession);
 
 QuizStorage.ready.then(()=>{
- settings=loadSettings();mode=settings.defaultMode||"exam";initPromptLibrary();applySettings();timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;updateTimerUI();render();renderSessions();renderDashboard();renderPlans();renderHome();renderTodos();QuizStorage.updatePanel();
+ cleanStoredTitles();settings=loadSettings();mode=settings.defaultMode||"exam";initPromptLibrary();applySettings();syncCompactPalettes();timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;updateTimerUI();render();renderSessions();renderDashboard();renderPlans();renderHome();renderTodos();QuizStorage.updatePanel();
  const openSession=new URLSearchParams(location.search).get('session');if(openSession)restoreSession(openSession);else StudySuggestions.show();
 });
 window.addEventListener("quizflow-library-change",event=>{

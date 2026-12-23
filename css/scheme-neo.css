@@ -1,0 +1,308 @@
+/* ===== Neo-Maximal color scheme (selectable theme) =====
+   Applies bold ink borders, hard offset shadows, chunky controls and
+   expressive type to every card in every view. Works in light and dark. */
+
+body.scheme-neo{
+  --neo-ink:color-mix(in srgb,var(--text) 32%,var(--line));
+  --neo-border:2px solid var(--neo-ink);
+  --neo-border-sm:1.5px solid var(--neo-ink);
+  --neo-shadow:5px 5px 0 color-mix(in srgb,var(--primary) 28%,transparent);
+  --neo-shadow-sm:3px 3px 0 color-mix(in srgb,var(--primary) 24%,transparent);
+  --neo-shadow-alt:5px 5px 0 color-mix(in srgb,var(--primary2) 28%,transparent);
+  --shadow:var(--neo-shadow);
+  --ux-shadow-sm:var(--neo-shadow-sm);
+  --ux-shadow-md:8px 8px 0 var(--primary);
+  background-color:var(--bg) !important;
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--text) 6%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--text) 6%,transparent) 1px,transparent 1px),
+    radial-gradient(circle at 0% 0%,color-mix(in srgb,var(--primary2) 14%,transparent),transparent 42%),
+    radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--primary) 14%,transparent),transparent 42%) !important;
+  background-size:28px 28px,28px 28px,100% 100%,100% 100% !important;
+  letter-spacing:-.005em
+}
+body.scheme-neo.dark{
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--text) 7%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--text) 7%,transparent) 1px,transparent 1px),
+    radial-gradient(circle at 0% 0%,color-mix(in srgb,var(--primary2) 16%,transparent),transparent 42%),
+    radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--primary) 16%,transparent),transparent 42%) !important
+}
+
+/* Every card in the app */
+body.scheme-neo .card{
+  box-sizing:border-box;
+  background:var(--surface) !important;
+  border:var(--neo-border) !important;
+  border-radius:12px !important;
+  box-shadow:var(--neo-shadow) !important;
+  transition:transform .12s ease,box-shadow .12s ease !important
+}
+body.scheme-neo .card:hover{
+  transform:translate(-2px,-2px);
+  box-shadow:7px 7px 0 color-mix(in srgb,var(--primary) 32%,transparent) !important
+}
+body.scheme-neo header{
+  background:var(--surface) !important;
+  border-bottom:var(--neo-border) !important;
+  box-shadow:0 4px 0 var(--primary2) !important;
+  backdrop-filter:none !important
+}
+body.scheme-neo .logo{
+  border:var(--neo-border-sm);border-radius:8px;
+  box-shadow:var(--neo-shadow-sm)
+}
+
+/* Buttons, tabs and chips */
+body.scheme-neo .btn,
+body.scheme-neo .btn:not(.primary),
+body.scheme-neo .modebtn,
+body.scheme-neo .study-tab,
+body.scheme-neo .study-chip,
+body.scheme-neo .bookmark,
+body.scheme-neo .text-btn{
+  border:var(--neo-border-sm) !important;
+  border-radius:9px !important;
+  box-shadow:var(--neo-shadow-sm) !important;
+  font-weight:800 !important;
+  transition:transform .1s ease,box-shadow .1s ease !important
+}
+body.scheme-neo .btn:hover,
+body.scheme-neo .modebtn:hover,
+body.scheme-neo .study-tab:hover,
+body.scheme-neo .study-chip:hover{
+  transform:translate(-1px,-1px);
+  box-shadow:4px 4px 0 var(--primary) !important
+}
+body.scheme-neo .btn.primary,
+body.scheme-neo .modebtn.active,
+body.scheme-neo .study-tab.active,
+body.scheme-neo .study-chip.active{
+  background:var(--primary) !important;
+  color:var(--on-primary) !important;
+  border-color:var(--neo-ink) !important;
+  box-shadow:var(--neo-shadow-sm) !important
+}
+body.scheme-neo .btn.primary:hover{
+  transform:translate(-2px,-2px);
+  box-shadow:var(--neo-shadow) !important;
+  filter:none !important
+}
+
+/* Fields */
+body.scheme-neo input:not([type=checkbox]):not([type=radio]),
+body.scheme-neo select,
+body.scheme-neo textarea{
+  border:var(--neo-border-sm) !important;
+  border-radius:9px !important;
+  box-shadow:2px 2px 0 var(--primary) !important;
+  background:var(--surface) !important;
+  color:var(--text) !important;
+  font-weight:600
+}
+body.scheme-neo input:focus,
+body.scheme-neo select:focus,
+body.scheme-neo textarea:focus{
+  outline:none !important;
+  border-color:var(--primary) !important;
+  box-shadow:3px 3px 0 var(--primary2) !important
+}
+
+/* Home, library & setting cards */
+body.scheme-neo .home-hero::before{background:var(--primary2) !important;height:7px}
+body.scheme-neo .home-hero h1{font-weight:900 !important;letter-spacing:-.04em !important}
+body.scheme-neo .study-group-head{
+  border:2px solid var(--subject-color,var(--primary)) !important;
+  box-shadow:4px 4px 0 var(--subject-color,var(--primary)) !important;
+  background:color-mix(in srgb,var(--subject-color,var(--primary)) 12%,var(--surface)) !important
+}
+body.scheme-neo .study-session-card{
+  border:var(--neo-border-sm) !important;
+  border-radius:10px !important;
+  box-shadow:4px 4px 0 var(--subject-color,var(--primary)) !important
+}
+body.scheme-neo .study-session-card:hover{
+  box-shadow:6px 6px 0 var(--subject-color,var(--primary)) !important
+}
+body.scheme-neo .study-card-status,
+body.scheme-neo .study-progress{
+  border:var(--neo-border-sm);border-radius:7px
+}
+body.scheme-neo .metric.card{
+  border-width:2px !important;
+  box-shadow:var(--neo-shadow-alt) !important
+}
+body.scheme-neo .metric b{font-weight:900 !important;font-size:26px !important}
+body.scheme-neo .panel-heading h3,
+body.scheme-neo .setting h3,
+body.scheme-neo .study-list-heading h4{
+  font-weight:900 !important;letter-spacing:-.02em
+}
+
+/* Quiz card, options, feedback */
+body.scheme-neo #examView .question{
+  border:var(--neo-border) !important;
+  box-shadow:6px 6px 0 var(--primary2) !important
+}
+body.scheme-neo .option,
+body.scheme-neo .fill-answer input{
+  border:var(--neo-border-sm) !important;
+  border-radius:10px !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--primary) 20%,transparent) !important;
+  font-weight:650
+}
+body.scheme-neo .option:hover{
+  transform:translate(-1px,-1px);
+  box-shadow:4px 4px 0 var(--primary) !important
+}
+body.scheme-neo .option.selected{
+  border-color:var(--primary) !important;
+  box-shadow:4px 4px 0 var(--primary) !important
+}
+body.scheme-neo .option.correct{
+  border-color:var(--good) !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--good) 32%,transparent) !important
+}
+body.scheme-neo .option.wrong{
+  border-color:var(--bad) !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--bad) 32%,transparent) !important
+}
+body.scheme-neo .timer{
+  border:var(--neo-border-sm) !important;
+  box-shadow:var(--neo-shadow-sm) !important;
+  border-radius:9px !important;
+  font-weight:900 !important
+}
+body.scheme-neo .hint-card,
+body.scheme-neo .practice-answer-panel,
+body.scheme-neo .feedback{
+  border:var(--neo-border-sm) !important;
+  border-radius:10px !important;
+  box-shadow:var(--neo-shadow-alt) !important;
+
+}
+body.scheme-neo .qtop,
+body.scheme-neo .question-toolbar{
+  border-bottom:2px solid var(--line);
+  padding-bottom:10px
+}
+
+/* Answer stack & question palette */
+body.scheme-neo #answerStackPanel{
+  border:var(--neo-border) !important;
+  box-shadow:var(--neo-shadow-alt) !important
+}
+body.scheme-neo .answer-stack-item{
+  border:var(--neo-border-sm) !important;
+  border-radius:8px !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 20%,transparent) !important
+}
+body.scheme-neo .answer-stack-item.is-current{
+  border-color:var(--primary) !important;
+  box-shadow:3px 3px 0 var(--primary) !important
+}
+body.scheme-neo #examProgressDrawer{
+  border:var(--neo-border) !important;
+  box-shadow:var(--neo-shadow-alt) !important
+}
+
+/* Results, planner, flashcards, modals */
+body.scheme-neo .result-stat,
+body.scheme-neo .stat,
+body.scheme-neo .result-detail,
+body.scheme-neo .result-question,
+body.scheme-neo .flashcard,
+body.scheme-neo .plan-card,
+body.scheme-neo .modalbox{
+  border:var(--neo-border-sm) !important;
+  border-radius:10px !important;
+  box-shadow:4px 4px 0 var(--primary) !important;
+  background:var(--surface) !important
+}
+body.scheme-neo .result-progress,
+body.scheme-neo .study-progress,
+body.scheme-neo .perf-bar{
+  border:var(--neo-border-sm);border-radius:99px;overflow:hidden
+}
+body.scheme-neo .result-progress i,
+body.scheme-neo .study-progress i,
+body.scheme-neo .perf-bar i{
+  background:var(--primary) !important
+}
+body.scheme-neo .qgrid .qbtn,
+body.scheme-neo .progress-q{
+  border:var(--neo-border-sm) !important;
+  box-shadow:2px 2px 0 var(--neo-ink) !important
+}
+body.scheme-neo .qbtn.current,
+body.scheme-neo .progress-q.current{
+  border-color:var(--neo-ink) !important;
+  background:var(--primary) !important;
+  color:var(--on-primary) !important;
+  box-shadow:var(--neo-shadow-sm) !important
+}
+
+@media(max-width:700px){
+  body.scheme-neo .card{box-shadow:4px 4px 0 var(--primary) !important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.scheme-neo .card,
+  body.scheme-neo .btn,
+  body.scheme-neo .modebtn{transition:none !important}
+}
+
+/* High-specificity overrides so the scheme wins over view-scoped card rules. */
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) .card{
+  border:var(--neo-border) !important;
+  border-radius:12px !important;
+  box-shadow:var(--neo-shadow) !important
+}
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) .card:hover{
+  box-shadow:7px 7px 0 color-mix(in srgb,var(--primary) 32%,transparent) !important
+}
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) .btn,
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) .modebtn{
+  border:var(--neo-border-sm) !important;
+  box-shadow:var(--neo-shadow-sm) !important
+}
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) .btn.primary{
+  background:var(--primary) !important;
+  color:var(--on-primary) !important;
+  box-shadow:var(--neo-shadow-sm) !important
+}
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) input:not([type=checkbox]):not([type=radio]),
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) select,
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) textarea{
+  border:var(--neo-border-sm) !important;
+  box-shadow:2px 2px 0 var(--primary) !important
+}
+
+/* Soften view-scoped accent shadows and fields that used stronger tints. */
+body.scheme-neo :is(.json-home,.study-session-card,#examView .question,#flashcardsView .fc-panel,#flashcardsView .fc-deck,#flashcardsView .fc-face,#cbqPreviewDialog .fc-face){
+  box-shadow:var(--neo-shadow) !important
+}
+body.scheme-neo #homeJson,
+body.scheme-neo .home-json-input{
+  border:1.5px solid var(--neo-ink) !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 20%,transparent) !important
+}
+body.scheme-neo .study-filters,
+body.scheme-neo .study-search-row input{
+  border-color:var(--neo-ink) !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 18%,transparent) !important
+}
+
+/* Explicit high-specificity selectors beat view-scoped accent shadows. */
+body.scheme-neo #homeView .json-home.card,
+body.scheme-neo #homeView .study-session-card,
+body.scheme-neo #examView .question,
+body.scheme-neo #flashcardsView .fc-panel,
+body.scheme-neo #flashcardsView .fc-deck,
+body.scheme-neo #flashcardsView .fc-face{
+  box-shadow:var(--neo-shadow) !important
+}
+body.scheme-neo #homeView #homeJson,
+body.scheme-neo #homeView .home-stage .home-json-input{
+  border:1.5px solid var(--neo-ink) !important;
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 20%,transparent) !important
+}
