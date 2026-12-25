@@ -38,15 +38,6 @@
 #testResultsView .result-answer{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 #testResultsView .result-correct{padding:14px 16px;border-radius:12px;background:color-mix(in srgb,var(--good) 10%,var(--surface));font-size:15px;line-height:1.6}
 #testResultsView .result-explanation{font-size:calc(14px * var(--question-text-scale,1));line-height:1.7;color:var(--text);overflow:auto}
-#testResultsView .result-deck .result-detail{
-  display:flex!important;justify-content:flex-end;max-width:760px;
-  margin:12px auto 0;padding:0;background:transparent;border:0;box-shadow:none
-}
-#testResultsView .result-detail .save-flashcard{
-  display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 10px;
-  border-color:transparent;background:transparent;color:var(--muted);font-size:11px;box-shadow:none
-}
-#testResultsView .result-detail .save-flashcard:hover{border-color:var(--line);background:var(--surface2);color:var(--primary)}
 #testResultsView .review-controls{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line)}
 #testResultsView .review-controls .btn{min-height:38px;padding:8px 14px;font-size:12px}
 #testResultsView .review-controls .save-flashcard{margin-left:auto}

@@ -286,6 +286,7 @@ body.exam-mode #answerStackBtn,
 
 /* ===== Neo-maximal question palette (spacing + bold borders) ===== */
 #examView #examProgressDrawer{
+  flex-direction:column !important;
   border:1px solid var(--line) !important;
   border-radius:14px !important;
   box-shadow:var(--shadow) !important;
@@ -388,11 +389,11 @@ body.exam-active #examView #examProgressDrawer .exam-progress-grid .question-pal
 /* ===== Compact, organized question header ===== */
 body.exam-active #examView .question,
 #examView .question{
-  padding:16px 20px !important
+  padding:18px 22px !important
 }
 body.exam-active #examView .qtop,
 #examView .qtop{
-  margin:0 0 6px !important;
+  margin:0 0 8px !important;
   gap:8px !important;
   min-height:0 !important;
   font-size:12px !important
@@ -400,17 +401,17 @@ body.exam-active #examView .qtop,
 #examView .qtop .modepicker{gap:6px !important}
 #examView .qtop .modepicker>button,
 #examView .qtop .bookmark{
-  min-height:30px !important;
-  padding:4px 9px !important;
-  font-size:11px !important;
+  min-height:32px !important;
+  padding:5px 10px !important;
+  font-size:12px !important;
   line-height:1.2 !important
 }
 #examView .question-toolbar{
   display:flex !important;
   align-items:center !important;
   flex-wrap:wrap !important;
-  gap:5px 10px !important;
-  margin:0 0 8px !important;
+  gap:6px 11px !important;
+  margin:0 0 14px !important;
   padding:0 !important;
   min-height:0 !important;
   border:0 !important;
@@ -418,15 +419,15 @@ body.exam-active #examView .qtop,
   background:transparent !important
 }
 #examView .exam-mode-switch{
-  padding:2px !important;
+  padding:3px !important;
   gap:2px !important;
   border-radius:8px !important
 }
 #examView .question-toolbar .modebtn,
 #examView .question-toolbar #copyQuestionBtn{
-  min-height:30px !important;
-  padding:4px 8px !important;
-  font-size:11px !important;
+  min-height:32px !important;
+  padding:5px 10px !important;
+  font-size:12px !important;
   line-height:1.2 !important
 }
 #examView .question-toolbar .question-tool-actions{gap:4px !important}
@@ -434,11 +435,11 @@ body.scheme-neo #examView .qtop,
 body.scheme-neo #examView .question-toolbar{
   border-bottom:0 !important;
   padding:0 !important;
-  margin:0 0 6px !important
+  margin:0 0 14px !important
 }
 #examView #questionText,
 #examView .question-prompt{
-  margin:6px 0 10px !important
+  margin:12px 0 12px !important
 }
 #examView .hint-card{margin:8px 0 !important}
 #examView .options{gap:7px !important}
@@ -598,7 +599,7 @@ body.scheme-neo #toast.answer-toast[data-result="wrong"]{
     transition-delay:0s !important
   }
   #examView #examProgressDrawer{
-    display:flex !important;
+    display:flex !important;flex-direction:column !important;
     position:fixed !important;inset:64px 10px 12px auto !important;
     width:min(300px,calc(100vw - 20px)) !important;max-width:none !important;max-height:none !important;
     height:auto !important;z-index:10002 !important;
@@ -628,3 +629,13 @@ body.scheme-neo #toast.answer-toast[data-result="wrong"]{
 
 /* Match feedback aligned beneath its selector, not as a third grid column. */
 #examView .match-choice .match-result-label{margin-top:4px;padding-left:3px}
+
+/* Proper markdown blockquotes in question text and all quiz rich text. */
+.quiz-rich-text blockquote{
+  margin:.6em 0;padding:.5em .9em;
+  border-left:3px solid var(--primary);border-radius:0 8px 8px 0;
+  background:var(--primary-soft);color:inherit;line-height:1.55
+}
+.quiz-rich-text blockquote p{margin:0}
+.quiz-rich-text blockquote p+p{margin-top:.45em}
+.quiz-rich-text blockquote>blockquote{margin-top:.45em}

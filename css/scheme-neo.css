@@ -306,3 +306,22 @@ body.scheme-neo #homeView .home-stage .home-json-input{
   border:1.5px solid var(--neo-ink) !important;
   box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 20%,transparent) !important
 }
+
+/* Crisp flip/review cards: never transform their containers in Neo-Maximal. */
+body.scheme-neo :is(#testResultsView .result-review,#testResultsView .result-deck,#flashcardsView .fc-deck,#flashcardsView .fc-face,#flashcardsView .fc-flip-card){
+  transform:none !important
+}
+body.scheme-neo :is(#testResultsView .result-face,#flashcardsView .fc-face){
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+}
+
+/* Soften card frames: no borders on decorative hero/wrapper panels. */
+body.scheme-neo :is(#homeView,#examView,#dashboardView,#testResultsView,#plannerView,#settingsView,#flashcardsView,#reviewView) .card{
+  border:var(--neo-border-sm) !important
+}
+body.scheme-neo #homeView .home-hero,
+body.scheme-neo #homeView .hero-copy,
+body.scheme-neo #homeView .home-continue-panel,
+body.scheme-neo #testResultsView .result-review{
+  border:0 !important;box-shadow:none !important
+}

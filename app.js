@@ -1634,8 +1634,9 @@ function renderAnswerStack(){
   const total=questions.length;
   applyAnswerStackState();
   // Practice mode only: add a stack frame once the user has viewed that answer.
+  // Newest viewed answers on top of the stack.
   const frames=mode==="practice"&&total
-    ? questions.map((q,i)=>({q,i})).filter(({q,i})=>checkedQuestions.has(i))
+    ? questions.map((q,i)=>({q,i})).filter(({q,i})=>checkedQuestions.has(i)).reverse()
     : [];
   if(doneEl) doneEl.textContent=String(frames.length);
   if(totalEl) totalEl.textContent=String(total);
@@ -1669,8 +1670,7 @@ function renderAnswerStack(){
     list.appendChild(item);
   });
   renderAllQuizMath(list);
-  const active=list.querySelector(".answer-stack-item.is-current");
-  if(active) active.scrollIntoView({block:"nearest"});
+  list.scrollTop=0;
 }
 function render(){
  updateModeUI();
@@ -2126,7 +2126,6 @@ function renderResultQuestions(){
           '<div class="result-explanation"><span class="result-explanation-text"></span></div>'+
         '</div>'+
       '</div>'+
-      '<div class="result-detail"><button class="btn save-flashcard" type="button" title="Save this card as a flashcard (F)" onclick="event.stopPropagation();saveResultFlashcard(this,'+q.index+')"><svg class="ui-icon"><use href="#icon-bookmark"/></svg><span class="save-flashcard-label">Save</span> <kbd>F</kbd></button></div>'+
     '</article>';
   }).join(""):'<div class="empty">No questions match this filter.</div>';
   el.querySelectorAll(".result-question").forEach(row=>{
