@@ -33,9 +33,8 @@ let questions=[],answers=[],reviews=new Set(),checkedQuestions=new Set(),current
 let examFinished=false;
 let examId=null;
 let timerState={examSeconds:5*60,practiceSeconds:5*60,running:false};
-function clampDurationMinutes(value,fallback=5){
-  const minutes=Number(value);
-  return Number.isFinite(minutes)?Math.min(60,Math.max(1,minutes)):fallback;
+function clampDurationMinutes(value,fallback=QuizTimer.DEFAULT_MINUTES){
+  return QuizTimer.clampMinutes(value,fallback);
 }
 let matchOrders={};
 let settings=loadSettings();
@@ -112,7 +111,7 @@ function openRecentQuiz(idValue){
   if(session){restoreSession(session.id);return}
   const exam=getExamRecord(idValue);if(!exam)return;
   sessionId=null;
-  examId=exam.id;examName=cleanQuizTitle(exam.name);questions=cloneData(exam.questions||[]);sections=cloneData(exam.sections||[]);answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;quizDurationMinutes=clampDurationMinutes(exam.durationMinutes,settings.defaultDuration||5);seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;examFinished=false;startLoadedExamTimer();registerRecentQuiz(exam);showView("exam");render();saveSession();
+  examId=exam.id;examName=cleanQuizTitle(exam.name);questions=cloneData(exam.questions||[]);sections=cloneData(exam.sections||[]);answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;QuizTimer.reset({jsonMinutes:exam.durationMinutes});examFinished=false;startLoadedExamTimer();registerRecentQuiz(exam);showView("exam");render();saveSession();
 }
 
 function renderTodos() {
@@ -302,22 +301,22 @@ function loadSettings(){
  if(!["classic","ocean","forest","sunset","cyber","neo"].includes(s.colorScheme))s.colorScheme="classic";
  if(s.fontFamily==="IBM Plex Mono")s.fontFamily="DM Sans";
  if(!["small","standard","large","extra-large"].includes(s.questionTextSize))s.questionTextSize="standard";
- s.defaultDuration=[5,10,15,20,30,45,60].includes(Number(s.defaultDuration))?Number(s.defaultDuration):5;
+ s.defaultDuration=QuizTimer.defaultMinutes(s.defaultDuration);
  return s;
 }
 function saveSettings(){
   const feedbackToggle=document.getElementById("instantFeedback");
   if(feedbackToggle)settings.instantFeedback=feedbackToggle.checked;
   const duration=document.getElementById("defaultDuration");
-  if(duration)settings.defaultDuration=[5,10,15,20,30,45,60].includes(Number(duration.value))?Number(duration.value):5;
+  if(duration)settings.defaultDuration=QuizTimer.defaultMinutes(duration.value);
   const fs=document.getElementById("fontSelect");if(fs)settings.fontFamily=fs.value;
   const textSize=document.getElementById("questionTextSizeSelect");if(textSize)settings.questionTextSize=textSize.value;
   const cs=document.querySelector('input[name="colorScheme"]:checked');if(cs)settings.colorScheme=cs.value;
   const cw=document.getElementById("examCardWidthSelect");if(cw)settings.examCardWidth=cw.value;
-  put(K.settings,settings);applySettings();
+  put(K.settings,settings);applySettings();QuizTimer.applySettingToActive();
 }
 function applySettings(){
- settings.defaultDuration=[5,10,15,20,30,45,60].includes(Number(settings.defaultDuration))?Number(settings.defaultDuration):5;
+ settings.defaultDuration=QuizTimer.defaultMinutes(settings.defaultDuration);
  document.body.classList.toggle("dark",settings.theme==="dark");updateTheme();
  const d=document.getElementById("defaultDuration");if(d)d.value=String(settings.defaultDuration);
  const fs=document.getElementById("fontSelect");if(fs)fs.value=settings.fontFamily||"DM Sans";
@@ -425,7 +424,7 @@ function setMode(x){
  if(mode==="practice"){
    if(!Number.isFinite(timerState.practiceSeconds)||timerState.practiceSeconds<=0)timerState.practiceSeconds=5*60;
  }else{
-   const maxExam=clampDurationMinutes(quizDurationMinutes||settings.defaultDuration||5)*60;
+   const maxExam=QuizTimer.secondsFor(QuizTimer.resolveMinutes(quizDurationMinutes));
    if(!Number.isFinite(timerState.examSeconds)||timerState.examSeconds<=0)timerState.examSeconds=maxExam;
  }
  timerState.running=true;
@@ -605,7 +604,7 @@ function parseQuiz(data){
  }else throw Error("Use a flat JSON array or an object containing sections.");
  if(Array.isArray(data)&&data.timeMinutes!=null){duration=Number(data.timeMinutes);hasDuration=true}
  if(!qs.length)throw Error("No questions found.");
- if(!hasDuration)duration=settings.defaultDuration||5;
+ if(!hasDuration)duration=QuizTimer.defaultMinutes(settings.defaultDuration);
  return {name:cleanQuizTitle(name),questions:qs,sections:secs,durationMinutes:clampDurationMinutes(duration)};
 }
 function openImporter(){document.getElementById("importer").classList.add("show");document.getElementById("jsonInput").value="";document.getElementById("jsonStatus").textContent="";setTimeout(()=>document.getElementById("jsonInput").focus(),40)}
@@ -615,8 +614,7 @@ function saveNewQuizSession(parsed){
   const snapshot={questions,answers,reviews,checkedQuestions,current,seconds,quizDurationMinutes,mode,sessionId,examName,sections,examFinished,examId,matchOrders,timerState:cloneData(timerState)};
   questions=prepareShuffledQuiz(parsed.questions);sections=parsed.sections;examName=parsed.name;examId=id();
   answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;
-  quizDurationMinutes=clampDurationMinutes(parsed.durationMinutes,settings.defaultDuration||5);seconds=quizDurationMinutes*60;
-  timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;sessionId=null;examFinished=false;
+  QuizTimer.reset({jsonMinutes:parsed.durationMinutes});sessionId=null;examFinished=false;
   let item;
   try{
     item=captureCurrentSession();item.id=id();
@@ -1337,6 +1335,7 @@ function examflowKeyboardHandler(e){
     if(typeof closeCBQModal === "function") closeCBQModal();
     const drawer=document.getElementById("examProgressDrawer");
     if(drawer?.classList.contains("open"))toggleQuestionProgress();
+    if(compactPalettes&&!document.body.classList.contains("stack-hidden"))toggleAnswerStack();
     if(document.activeElement) document.activeElement.blur();
     return;
   }
@@ -1416,6 +1415,7 @@ function examflowKeyboardHandler(e){
     if(lower==="g"){e.preventDefault();redirectQuestionToChatGPT();return}
     if(lower==="r"){e.preventDefault();toggleReview();return}
     if(lower==="v"&&mode==="practice"){e.preventDefault();viewPracticeAnswer();return}
+    if(lower==="a"&&mode==="practice"){e.preventDefault();toggleAnswerStack();return}
   }
 
   if(e.shiftKey){
@@ -1821,7 +1821,7 @@ function renderSessions(){
 function restoreSession(sid){
  const s=get(K.sessions,[]).find(x=>x.id===sid);if(!s)return;
  deletedSessionIds.delete(sid);
- sessionId=s.id;examId=s.examId||s.id;examName=cleanQuizTitle(s.name);questions=s.questions;answers=s.answers||Array(questions.length).fill(null);reviews=new Set(s.reviews||[]);checkedQuestions=new Set(s.checkedQuestions||[]);matchOrders=s.matchOrders||{};current=Math.min(s.current||0,questions.length-1);seconds=s.seconds===0?0:Math.min(60*60,Math.max(1,s.seconds||5*60));quizDurationMinutes=clampDurationMinutes(s.quizDurationMinutes||Math.ceil(Math.max(seconds,1)/60));timerState.examSeconds=Number.isFinite(s.examTimerSeconds)?s.examTimerSeconds:seconds;timerState.practiceSeconds=Number.isFinite(s.practiceTimerSeconds)?s.practiceTimerSeconds:5*60;timerState.running=!!(s.timerRunning??s.practiceTimerRunning)&&!s.examFinished;examFinished=!!s.examFinished;mode=s.mode||settings.defaultMode;sections=s.sections||[];registerActiveExam();
+ sessionId=s.id;examId=s.examId||s.id;examName=cleanQuizTitle(s.name);questions=s.questions;answers=s.answers||Array(questions.length).fill(null);reviews=new Set(s.reviews||[]);checkedQuestions=new Set(s.checkedQuestions||[]);matchOrders=s.matchOrders||{};current=Math.min(s.current||0,questions.length-1);seconds=s.seconds===0?0:Math.min(60*60,Math.max(1,s.seconds||5*60));quizDurationMinutes=clampDurationMinutes(s.quizDurationMinutes||Math.ceil(Math.max(seconds,1)/60));timerState.examSeconds=Number.isFinite(s.examTimerSeconds)?s.examTimerSeconds:seconds;timerState.practiceSeconds=Number.isFinite(s.practiceTimerSeconds)?s.practiceTimerSeconds:QuizTimer.PRACTICE_MINUTES*60;timerState.running=!!(s.timerRunning??s.practiceTimerRunning)&&!s.examFinished;examFinished=!!s.examFinished;mode=s.mode||settings.defaultMode;sections=s.sections||[];registerActiveExam();
  if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;showView("exam");render();toast("Session restored ✓")
 }
 function deleteSession(sid){
@@ -2164,11 +2164,7 @@ function practiceMarkedQuestions(){
  sessionId=null;
  mode="practice";
  examFinished=false;
- quizDurationMinutes=5;
- seconds=quizDurationMinutes*60;
- timerState.examSeconds=seconds;
- timerState.practiceSeconds=5*60;
- timerState.running=false;
+ QuizTimer.reset();
  showView("exam");
  render();
  saveSession();
@@ -2184,10 +2180,8 @@ function retakeLastTest(){
    explanation:q.explanation||"",marks:q.marks,negativeMarks:q.negativeMarks,section:q.section
  }));
  answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;
- seconds=clampDurationMinutes(lastResultSnapshot.durationMinutes||settings.defaultDuration||5)*60;
- quizDurationMinutes=clampDurationMinutes(lastResultSnapshot.durationMinutes||settings.defaultDuration||5);
+ QuizTimer.reset({savedMinutes:lastResultSnapshot.durationMinutes});
  sessionId=null;examName=lastResultSnapshot.name;mode=lastResultSnapshot.mode||settings.defaultMode;examFinished=false;examId=lastResultSnapshot.examId||id();
- timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;
  startLoadedExamTimer();registerActiveExam({name:examName});
  if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;
  showView("exam");render();saveSession();toast("Retake ready ✓")
@@ -2339,7 +2333,7 @@ function renderPlans(){
 }
 function startPlan(pid){
  const p=get(K.plans,[]).find(x=>x.id===pid);if(!p)return;if(!p.json){toast("No quiz JSON attached to this plan");return}
- const q=parseQuiz(JSON.parse(p.json));questions=prepareShuffledQuiz(q.questions);sections=q.sections;examName=q.name||p.name;examId=p.examId||p.id;quizDurationMinutes=clampDurationMinutes(q.durationMinutes,settings.defaultDuration||5);answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;sessionId=null;mode=settings.defaultMode;examFinished=false;
+ const q=parseQuiz(JSON.parse(p.json));questions=prepareShuffledQuiz(q.questions);sections=q.sections;examName=q.name||p.name;examId=p.examId||p.id;QuizTimer.reset({jsonMinutes:q.durationMinutes});answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;sessionId=null;mode=settings.defaultMode;examFinished=false;
  startLoadedExamTimer();registerActiveExam({source:"planned",plannedDate:p.date,plannedTime:p.time,name:p.name});
  if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;showView("exam");render();setTimeout(()=>{applyQuestionSidebarState();applyAnswerStackState()},50);saveSession();toast("Planned test loaded ✓")
 }
@@ -2771,8 +2765,8 @@ function startHomeQuiz(){
  try{
    const parsed=parseQuiz(parseQuizInput(raw));
    questions=prepareShuffledQuiz(parsed.questions);sections=parsed.sections;examName=parsed.name;examId=id();
-   quizDurationMinutes=clampDurationMinutes(parsed.durationMinutes,settings.defaultDuration||5);
-   answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;seconds=quizDurationMinutes*60;timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;sessionId=null;mode=settings.defaultMode;examFinished=false;
+   QuizTimer.reset({jsonMinutes:parsed.durationMinutes});
+   answers=Array(questions.length).fill(null);reviews=new Set();checkedQuestions=new Set();matchOrders={};current=0;sessionId=null;mode=settings.defaultMode;examFinished=false;
    if(document.getElementById("examTitle"))document.getElementById("examTitle").textContent=examName;document.getElementById("headerQuizName").textContent=examName;
    if(document.getElementById("examMeta"))document.getElementById("examMeta").textContent=`${questions.length} questions · ${quizDurationMinutes} min · scoring from JSON`;
    startLoadedExamTimer();registerActiveExam();saveSession();showView("exam");render();toast(`Ready — ${questions.length} questions ✓`);

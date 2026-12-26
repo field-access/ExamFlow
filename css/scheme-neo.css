@@ -325,3 +325,10 @@ body.scheme-neo #homeView .home-continue-panel,
 body.scheme-neo #testResultsView .result-review{
   border:0 !important;box-shadow:none !important
 }
+
+/* Neo-Maximal selection: warm adaptive tint instead of browser blue. */
+body.scheme-neo ::selection,
+body.scheme-neo :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) ::selection{
+  background:color-mix(in srgb,var(--primary2) 30%,var(--surface)) !important;
+  color:var(--text) !important
+}

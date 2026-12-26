@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="css/exam-focus.css?v=7">
 <link rel="stylesheet" href="css/exam-explanation.css?v=6">
 <link rel="stylesheet" href="css/cbq-review-preview.css?v=2">
-<link rel="stylesheet" href="css/study-accent.css?v=3">
+<link rel="stylesheet" href="css/study-accent.css?v=5">
 <link rel="stylesheet" href="css/theme-picker.css?v=3">
 <link rel="stylesheet" href="css/home-focus.css">
 <link rel="stylesheet" href="css/library-storage.css">
@@ -35,8 +35,8 @@
 <link rel="stylesheet" href="css/results-flashcards.css?v=2">
 <link rel="stylesheet" href="css/planner-composer.css">
 <link rel="stylesheet" href="css/neo-maximal.css?v=6">
-<link rel="stylesheet" href="css/question-interactions.css?v=28">
-<link rel="stylesheet" href="css/scheme-neo.css?v=7">
+<link rel="stylesheet" href="css/question-interactions.css?v=30">
+<link rel="stylesheet" href="css/scheme-neo.css?v=9">
 <link rel="stylesheet" href="css/local-fonts.css">
 
 </head>
@@ -102,8 +102,8 @@
       <h1>Understand it.<br>One question at a time.</h1>
       <p>Build your reasoning with connected questions, then apply what you learn.</p>
       <div class="hero-actions">
-        <button class="btn" type="button" onclick="Flashcards.copyPrompt(this)"><svg class="ui-icon"><use href="#icon-copy"/></svg>Copy flashcard prompt</button>
         <button class="btn" type="button" onclick="copyBeginnerSchema()">Copy CBQ prompt</button>
+        <button class="btn" type="button" onclick="Flashcards.copyPrompt(this)"><svg class="ui-icon"><use href="#icon-copy"/></svg>Copy flashcard prompt</button>
       </div>
     </section>
 
@@ -242,7 +242,7 @@
     <div id="examTimerControl" class="timer" style="margin:0;"><svg class="ui-icon"><use href="#icon-clock"/></svg><span id="timer">30:00</span></div>
     <div><span class="qnum">Question <span id="currentLabel">0</span></span> <span>of <span id="totalLabel">0</span></span></div>
     <div class="modepicker">
-      <button id="answerStackBtn" class="modebtn" type="button" aria-controls="answerStackPanel" aria-expanded="true" onclick="toggleAnswerStack()" title="Show or hide the correct-answer stack"><svg class="ui-icon"><use href="#icon-list"/></svg>Answers</button>
+      <button id="answerStackBtn" class="modebtn" type="button" aria-controls="answerStackPanel" aria-expanded="true" onclick="toggleAnswerStack()" title="Show or hide the correct-answer stack (A)"><svg class="ui-icon"><use href="#icon-list"/></svg>Answers</button>
       <button id="examProgressBtn" class="modebtn" type="button" aria-controls="examProgressDrawer" aria-expanded="false" onclick="toggleQuestionProgress()"><svg class="ui-icon"><use href="#icon-list"/></svg>Questions</button>
       <button id="bookmark" class="bookmark" onclick="toggleReview()" title="Mark for review (R)"><svg class="ui-icon"><use href="#icon-bookmark"/></svg>Review</button>
     </div>
@@ -454,7 +454,7 @@
 <option value="IBM Plex Mono">IBM Plex Mono</option>
 <option value="JetBrains Mono">JetBrains Mono</option>
 <option value="Fira Code">Fira Code</option>
-</select></div></section>
+</select></div><p class="setting-hint">Applies to new quizzes and updates the active quiz timer immediately.</p></section>
     <section class="setting card setting-text-size"><h3><svg class="ui-icon"><use href="#icon-text"/></svg> Text size</h3><div class="setting-control"><select id="questionTextSizeSelect" onchange="saveSettings()">
 <option value="small">Small</option>
 <option value="standard">Standard</option>
@@ -634,6 +634,7 @@
 
 
 <script src="js/library-storage.js"></script>
+<script src="js/quiz-timer.js"></script>
 <script src="js/keyboard-shortcuts.js"></script>
 <script src="js/study-dashboard.js?v=10"></script>
 <script src="js/flashcards-core.js"></script>
@@ -645,6 +646,6 @@
 <script src="js/plan-review-queue.js"></script>
 <script src="js/planner-ui.js"></script>
 <script src="js/study-suggestions.js"></script>
-<script src="app.js?v=39"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>

@@ -22,7 +22,12 @@ body :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-
 body :is(.json-home,#importer,#flashcardsView) textarea { background:var(--surface2)!important; border-color:var(--line)!important; color:var(--text)!important; }
 body .home-continue-panel { background:var(--surface)!important; color:var(--text); }
 body.exam-active #examView .question { background:var(--surface)!important; border-color:color-mix(in srgb,var(--primary) 26%,var(--line))!important; }
+/* Theme-adaptive text selection (no default browser blue). */
+::selection {
+  background:color-mix(in srgb,var(--primary) 24%,var(--surface));
+  color:var(--text);
+}
 body :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) ::selection {
-  background:var(--primary);
-  color:var(--on-primary);
+  background:color-mix(in srgb,var(--primary) 24%,var(--surface));
+  color:var(--text);
 }
