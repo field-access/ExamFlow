@@ -1332,6 +1332,7 @@ function examflowKeyboardHandler(e){
 
   if(e.key==="Escape"){
     closeImporter();closeSubmit();closeSessions();
+    if(typeof ReadAloud!=="undefined")ReadAloud.stop();
     if(typeof closeCBQModal === "function") closeCBQModal();
     const drawer=document.getElementById("examProgressDrawer");
     if(drawer?.classList.contains("open"))toggleQuestionProgress();
@@ -1406,6 +1407,10 @@ function examflowKeyboardHandler(e){
   }
 
   const examActive=document.getElementById("examView")?.classList.contains("active");
+  const flashcardsActive=document.getElementById("flashcardsView")?.classList.contains("active");
+  if(!e.shiftKey&&!e.altKey&&lower==="l"&&(examActive||flashcardsActive)&&typeof ReadAloud!=="undefined"){
+    e.preventDefault();ReadAloud.toggle();return;
+  }
   if(!examActive)return;
 
   if(!e.shiftKey&&!e.altKey){
@@ -1673,6 +1678,7 @@ function renderAnswerStack(){
   list.scrollTop=0;
 }
 function render(){
+ if(typeof ReadAloud!=="undefined")ReadAloud.onQuestionChange();
  updateModeUI();
  if(!questions.length){
    document.getElementById("currentLabel").textContent="0";document.getElementById("totalLabel").textContent="0";
@@ -2808,6 +2814,7 @@ function syncExamTitleBar(){
 }
 
 function showView(name){
+ if(typeof ReadAloud!=="undefined")ReadAloud.stop();
  closeMobileNav();
  if(document.getElementById('toast')?.classList.contains('study-suggestions'))StudySuggestions.dismiss();
  if(name==="dashboard")name="home";
@@ -2833,7 +2840,7 @@ function closeMobileNav(){document.body.classList.remove("mobile-nav-open")}
 function toast(s){
   const x=document.getElementById("toast");
   x.classList.remove('study-suggestions','answer-toast');x.removeAttribute('data-result');
-  x.textContent=s;x.classList.add("show");clearTimeout(window.tt);
+  x.textContent=s;x.classList.add("show");if(typeof ReadAloud!=="undefined")ReadAloud.syncToastLift();clearTimeout(window.tt);
   window.tt=setTimeout(()=>x.classList.remove("show"),2200);
 }
 function answerToast(correct){
@@ -2843,7 +2850,7 @@ function answerToast(correct){
   x.classList.add('answer-toast');
   x.dataset.result=correct?"correct":"wrong";
   x.innerHTML=`<span class="answer-toast-icon" aria-hidden="true">${correct?"✓":"✕"}</span><span class="answer-toast-body"><strong>${correct?"Correct":"Incorrect"}</strong><small>${correct?"Answer recorded — keep going.":"Check the correct answer and explanation below."}</small></span>`;
-  x.classList.add("show");clearTimeout(window.tt);
+  x.classList.add("show");if(typeof ReadAloud!=="undefined")ReadAloud.syncToastLift();clearTimeout(window.tt);
   window.tt=setTimeout(()=>{
     x.classList.remove("show");
     setTimeout(()=>{if(!x.classList.contains("show")){x.classList.remove("answer-toast");x.removeAttribute("data-result")}},260);
@@ -3096,7 +3103,7 @@ if(window.matchMedia){const mq=window.matchMedia(COMPACT_PALETTES_QUERY);if(mq.a
 window.addEventListener("beforeunload",saveSession);
 
 QuizStorage.ready.then(()=>{
- cleanStoredTitles();settings=loadSettings();mode=settings.defaultMode||"exam";initPromptLibrary();applySettings();syncCompactPalettes();timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;updateTimerUI();render();renderSessions();renderDashboard();renderPlans();renderHome();renderTodos();QuizStorage.updatePanel();
+ cleanStoredTitles();settings=loadSettings();mode=settings.defaultMode||"exam";initPromptLibrary();applySettings();syncCompactPalettes();if(typeof ReadAloud!=="undefined")ReadAloud.init();timerState.examSeconds=seconds;timerState.practiceSeconds=5*60;timerState.running=false;updateTimerUI();render();renderSessions();renderDashboard();renderPlans();renderHome();renderTodos();QuizStorage.updatePanel();
  const openSession=new URLSearchParams(location.search).get('session');if(openSession)restoreSession(openSession);else StudySuggestions.show();
 });
 window.addEventListener("quizflow-library-change",event=>{

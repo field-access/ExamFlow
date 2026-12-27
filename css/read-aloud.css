@@ -1,0 +1,84 @@
+/* Read-aloud floating mini-player — theme-adaptive, compact, no toolbar clutter. */
+.read-aloud-bar{
+  position:fixed;right:24px;bottom:20px;z-index:10010;
+  display:flex;align-items:center;gap:6px;
+  padding:7px 9px;box-sizing:border-box;
+  border:1.5px solid var(--line);border-radius:14px;
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--surface),var(--surface));
+  box-shadow:var(--shadow);
+  opacity:0;transform:translateY(12px);pointer-events:none;
+  transition:opacity 180ms ease,transform 220ms cubic-bezier(.22,.8,.25,1)
+}
+.read-aloud-bar.open{opacity:1;transform:translateY(0);pointer-events:auto}
+.read-aloud-bar[hidden]{display:none}
+.ra-status{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none}
+.ra-wave{
+  display:block;width:8px;height:8px;border-radius:50%;
+  background:var(--primary);opacity:.45;transition:opacity .15s ease,transform .15s ease
+}
+.read-aloud-bar.open .ra-status[data-state="speaking"] .ra-wave{
+  opacity:1;animation:ra-pulse 1s ease-in-out infinite
+}
+.read-aloud-bar.open .ra-status[data-state="paused"] .ra-wave{opacity:.7;transform:scale(.75)}
+@keyframes ra-pulse{
+  0%,100%{transform:scale(.8);opacity:.6}
+  50%{transform:scale(1.25);opacity:1}
+}
+.ra-btn,.ra-chip,.ra-close{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:30px;height:30px;padding:0 8px;
+  border:1px solid var(--line);border-radius:9px;
+  background:var(--surface2);color:var(--text);
+  font:700 12px/1 "DM Sans",var(--exam-font,sans-serif);cursor:pointer;flex:none
+}
+.ra-btn:hover,.ra-chip:hover{border-color:var(--primary);color:var(--primary)}
+.ra-chip{min-width:40px;font-variant-numeric:tabular-nums}
+.ra-close{border-color:transparent;background:transparent;color:var(--muted);font-size:17px}
+.ra-close:hover{color:var(--bad);border-color:var(--line)}
+.ra-voice{
+  max-width:145px;min-width:0;height:30px;padding:2px 6px;
+  border:1px solid var(--line);border-radius:9px;
+  background:var(--surface2);color:var(--text);
+  font:500 11px/1.2 "DM Sans",sans-serif;cursor:pointer
+}
+#examView .options .ra-speaking,
+#examView .ordering-list .ra-speaking,
+#examView .matching-grid .ra-speaking,
+#examView .kanban-board .ra-speaking{
+  outline:2px solid color-mix(in srgb,var(--primary) 55%,transparent);
+  outline-offset:1px;
+  background:color-mix(in srgb,var(--primary) 10%,var(--surface));
+  border-color:var(--primary) !important
+}
+.question-options-menu #readAloudBtn{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.question-options-menu #readAloudBtn kbd{
+  font:700 10px/1 system-ui;padding:2px 5px;border:1px solid var(--line);
+  border-radius:5px;background:var(--surface2);color:var(--muted)
+}
+
+/* Neo-Maximal scheme: softened ink frame + tinted hard offset shadow. */
+body.scheme-neo .read-aloud-bar{
+  border:2px solid var(--neo-ink,color-mix(in srgb,var(--text) 32%,var(--line)));
+  box-shadow:var(--neo-shadow,5px 5px 0 color-mix(in srgb,var(--primary) 28%,transparent));
+  border-radius:14px
+}
+body.scheme-neo .ra-btn,
+body.scheme-neo .ra-chip,
+body.scheme-neo .ra-voice{
+  border:1.5px solid var(--neo-ink,var(--line));border-radius:9px
+}
+
+@media(max-width:700px){
+  .read-aloud-bar{left:10px;right:10px;bottom:10px;justify-content:center;flex-wrap:wrap}
+  .ra-voice{max-width:110px}
+}
+@media(prefers-reduced-motion:reduce){
+  .read-aloud-bar{transition:none}
+  .read-aloud-bar.open .ra-status[data-state="speaking"] .ra-wave{animation:none}
+}
+
+/* Notifications stay above every overlay; lift them when the player is open. */
+.toast,#toast{z-index:2147483000 !important}
+.toast{bottom:calc(18px + var(--toast-lift,0px)) !important}
+#toast.study-suggestions{bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--toast-lift,0px)) !important}

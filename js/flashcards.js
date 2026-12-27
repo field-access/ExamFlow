@@ -132,6 +132,7 @@
     if (save({ ...state, session })) { undo = null; editor = false; $('fcNotice').hidden = true; render(); $('fcStudyTitle').setAttribute('tabindex', '-1'); $('fcStudyTitle').focus(); }
   }
   function renderStudy(animateFlip = false) {
+    if (window.ReadAloud) window.ReadAloud.onQuestionChange();
     const s = state.session, deck = state.decks.find(d => d.id === s.deckId);
     if (!deck) { save({ ...state, session: null }); render(); return; }
     $('fcStudyTitle').textContent = deck.name;
@@ -232,7 +233,8 @@
   function handle(event) {
     const btn = event.target.closest('[data-fc]'); if (!btn || btn.disabled) return;
     const action = btn.dataset.fc, container = btn.closest('[data-deck]'), deck = state.decks.find(d => d.id === container?.dataset.deck);
-    if (action === 'help') $('fcKeyDialog').showModal();
+    if (action === 'read-aloud') { if (window.ReadAloud) window.ReadAloud.toggle(); }
+    else if (action === 'help') $('fcKeyDialog').showModal();
     else if (action === 'close-help') $('fcKeyDialog').close();
     else if (action === 'open-import') openImport();
     else if (action === 'close-import') closeImport();

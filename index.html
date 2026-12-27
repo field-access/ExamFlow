@@ -37,6 +37,7 @@
 <link rel="stylesheet" href="css/neo-maximal.css?v=6">
 <link rel="stylesheet" href="css/question-interactions.css?v=30">
 <link rel="stylesheet" href="css/scheme-neo.css?v=9">
+<link rel="stylesheet" href="css/read-aloud.css?v=5">
 <link rel="stylesheet" href="css/local-fonts.css">
 
 </head>
@@ -256,7 +257,7 @@
       <button class="modebtn" type="button" onclick="redirectQuestionToChatGPT()" title="Open this question in ChatGPT (G)"><svg class="ui-icon"><use href="#icon-external"/></svg>ChatGPT</button>
       <button id="copyQuestionBtn" class="modebtn copy-question-btn" type="button" onclick="copyCurrentQuestion()" title="Copy the question, answer and explanation (C)"><svg class="ui-icon"><use href="#icon-copy"/></svg>Copy question</button>
       <button class="modebtn" type="button" onclick="clearAnswer()" title="Clear your answer (Delete)">Clear answer</button>
-      <details class="question-options"><summary class="modebtn" aria-label="Question options">⋯</summary><div class="question-options-menu"><button id="editQuestionBtn" class="btn" type="button" onclick="closeQuestionOptions();openQuestionEditor()">Edit question text</button><button id="deleteQuestionBtn" class="btn" type="button" onclick="closeQuestionOptions();deleteCurrentQuestion()">Delete question</button></div></details>
+      <details class="question-options"><summary class="modebtn" aria-label="Question options">⋯</summary><div class="question-options-menu"><button id="readAloudBtn" class="btn" type="button" onclick="closeQuestionOptions();ReadAloud.toggle()">Read aloud <kbd>L</kbd></button><button id="editQuestionBtn" class="btn" type="button" onclick="closeQuestionOptions();openQuestionEditor()">Edit question text</button><button id="deleteQuestionBtn" class="btn" type="button" onclick="closeQuestionOptions();deleteCurrentQuestion()">Delete question</button></div></details>
     </div>
   </div>
   <div id="questionText" class="question-prompt quiz-rich-text" role="heading" aria-level="2">Paste a quiz JSON to start.</div>
@@ -572,7 +573,7 @@
       </div>
     </div>
     <section id="fcStudy" hidden aria-labelledby="fcStudyTitle">
-      <div class="fc-study-toolbar"><button class="btn" data-fc="library">← Decks</button><div><h2 id="fcStudyTitle"></h2><span id="fcStudyMeta"></span></div><button class="btn" data-fc="undo" id="fcUndo" hidden title="Undo last rating (U)">Undo</button><button class="btn fc-help-button" data-fc="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button></div>
+      <div class="fc-study-toolbar"><button class="btn" data-fc="library">← Decks</button><div><h2 id="fcStudyTitle"></h2><span id="fcStudyMeta"></span></div><button class="btn" data-fc="undo" id="fcUndo" hidden title="Undo last rating (U)">Undo</button><button class="btn fc-help-button" data-fc="read-aloud" aria-label="Read aloud" title="Read aloud (L)"><svg class="ui-icon"><use href="#icon-volume"/></svg></button><button class="btn fc-help-button" data-fc="help" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">?</button></div>
       <div id="fcStudyBody"></div>
     </section>
   </div>
@@ -590,6 +591,7 @@
       <div><dt><kbd>C</kbd></dt><dd>Copy the current card · copy schema in the library</dd></div>
       <div><dt><kbd data-shortcut-primary>Ctrl</kbd> + <kbd>Enter</kbd></dt><dd>Paste clipboard & load deck · save card edits</dd></div>
       <div><dt><kbd>Esc</kbd></dt><dd>Close help, cancel edit, or close import</dd></div>
+      <div><dt><kbd>L</kbd></dt><dd>Read aloud question or flashcard</dd></div>
       <div><dt><kbd>?</kbd></dt><dd>Show shortcuts</dd></div>
     </dl><p>Ratings work on the answer side. Text fields keep their normal editing shortcuts.</p>
   </dialog>
@@ -616,6 +618,14 @@
 <!-- SESSIONS -->
 <div id="sessionsModal" class="modal"><div class="modalbox" style="width:min(560px,100%)"><h2><svg class="ui-icon"><use href="#icon-database"/></svg> Saved sessions</h2><p>Restore a quiz exactly where you left it.</p><div id="mobileSessions"></div><div class="modalactions"><button class="btn" onclick="closeSessions()">Close</button></div></div></div>
 
+<div id="readAloudBar" class="read-aloud-bar" role="region" aria-label="Read aloud" hidden>
+  <span class="ra-status" aria-hidden="true"><i class="ra-wave"></i></span>
+  <button id="raToggle" class="ra-btn" type="button" title="Pause or resume" aria-label="Pause or resume" onclick="ReadAloud.toggle()">❚❚</button>
+  <button id="raStop" class="ra-btn" type="button" title="Stop reading" aria-label="Stop reading" onclick="ReadAloud.stop()">■</button>
+  <button id="raSpeed" class="ra-chip" type="button" title="Reading speed" onclick="ReadAloud.cycleSpeed()">1×</button>
+  <select id="raVoice" class="ra-voice" aria-label="Voice" onchange="ReadAloud.setVoice(this.value)"></select>
+  <button id="raClose" class="ra-close" type="button" title="Close" aria-label="Close read aloud" onclick="ReadAloud.stop()">×</button>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <dialog id="cbqPreviewDialog" class="cbq-preview-dialog" aria-labelledby="cbqPreviewTitle" aria-describedby="cbqPreviewNote">
@@ -635,6 +645,7 @@
 
 <script src="js/library-storage.js"></script>
 <script src="js/quiz-timer.js"></script>
+<script src="js/read-aloud.js?v=2"></script>
 <script src="js/keyboard-shortcuts.js"></script>
 <script src="js/study-dashboard.js?v=10"></script>
 <script src="js/flashcards-core.js"></script>
@@ -646,6 +657,6 @@
 <script src="js/plan-review-queue.js"></script>
 <script src="js/planner-ui.js"></script>
 <script src="js/study-suggestions.js"></script>
-<script src="app.js?v=41"></script>
+<script src="app.js?v=44"></script>
 </body>
 </html>
