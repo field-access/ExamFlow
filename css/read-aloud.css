@@ -82,3 +82,34 @@ body.scheme-neo .ra-voice{
 .toast,#toast{z-index:2147483000 !important}
 .toast{bottom:calc(18px + var(--toast-lift,0px)) !important}
 #toast.study-suggestions{bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--toast-lift,0px)) !important}
+
+/* Settings ? Sounds ? Default read-aloud voice */
+.read-aloud-setting{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.read-aloud-setting label{display:block;margin-bottom:8px;color:var(--muted);font:700 11px/1.4 "DM Sans",sans-serif}
+.read-aloud-setting .setting-actions{gap:8px;align-items:center;flex-wrap:wrap}
+.read-aloud-setting select{
+  flex:1 1 180px;min-width:0;min-height:38px;padding:6px 10px;
+  border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);color:var(--text);font:500 12px/1.4 "DM Sans",sans-serif
+}
+
+/* Sounds card: stacked flow so the voice control doesn't collide with sound buttons. */
+#settingsView .setting-sounds{display:block !important}
+#settingsView .setting-sounds .setting-actions{
+  display:flex !important;flex-wrap:wrap;justify-content:flex-start;gap:8px;
+  grid-column:auto !important;grid-row:auto !important;margin-top:10px
+}
+#settingsView .setting-sounds .setting-actions .btn,
+#settingsView .setting-sounds .setting-actions .modebtn{
+  min-width:64px;min-height:38px;padding:8px 14px;font-size:12px
+}
+#settingsView .setting-sounds .read-aloud-setting{
+  grid-column:auto !important;grid-row:auto !important;
+  display:block;margin:14px 0 0 !important;padding:14px 0 0;border-top:1px solid var(--line)
+}
+#settingsView .setting-sounds .read-aloud-setting label{display:block;margin:0 0 9px}
+#settingsView .setting-sounds .read-aloud-setting select{
+  flex:1 1 220px;min-width:180px;max-width:340px;min-height:38px;padding:7px 10px;
+  font-size:12px;border:1px solid var(--line);border-radius:9px;
+  background:var(--surface);color:var(--text)
+}

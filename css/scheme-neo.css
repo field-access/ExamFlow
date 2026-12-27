@@ -4,8 +4,8 @@
 
 body.scheme-neo{
   --neo-ink:color-mix(in srgb,var(--text) 32%,var(--line));
-  --neo-border:2px solid var(--neo-ink);
-  --neo-border-sm:1.5px solid var(--neo-ink);
+  --neo-border:1.5px solid var(--line);
+  --neo-border-sm:1px solid var(--line);
   --neo-shadow:5px 5px 0 color-mix(in srgb,var(--primary) 28%,transparent);
   --neo-shadow-sm:3px 3px 0 color-mix(in srgb,var(--primary) 24%,transparent);
   --neo-shadow-alt:5px 5px 0 color-mix(in srgb,var(--primary2) 28%,transparent);
@@ -307,8 +307,8 @@ body.scheme-neo #homeView .home-stage .home-json-input{
   box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 20%,transparent) !important
 }
 
-/* Crisp flip/review cards: never transform their containers in Neo-Maximal. */
-body.scheme-neo :is(#testResultsView .result-review,#testResultsView .result-deck,#flashcardsView .fc-deck,#flashcardsView .fc-face,#flashcardsView .fc-flip-card){
+/* Crisp review deck: never transform its wrapper (flashcard flip stays animated). */
+body.scheme-neo :is(#testResultsView .result-review,#testResultsView .result-deck){
   transform:none !important
 }
 body.scheme-neo :is(#testResultsView .result-face,#flashcardsView .fc-face){
@@ -331,4 +331,54 @@ body.scheme-neo ::selection,
 body.scheme-neo :is(#examView,#flashcardsView,#importer,#cbqPreviewDialog,.json-home,.home-hero,.home-continue-panel) ::selection{
   background:color-mix(in srgb,var(--primary2) 30%,var(--surface)) !important;
   color:var(--text) !important
+}
+
+/* Neo-Maximal brand mark: borderless orange tile + soft offset shadow. */
+body.scheme-neo header{
+  border-bottom:1px solid var(--line) !important;
+  box-shadow:none !important
+}
+body.scheme-neo .brand.home-brand{
+  gap:10px;padding:4px 8px;border:0 !important;
+  background:transparent !important;box-shadow:none !important
+}
+body.scheme-neo .brand.home-brand .logo{
+  border:0 !important;border-radius:8px;padding:5px;
+  background:linear-gradient(135deg,var(--primary),var(--primary2));
+  box-shadow:2px 2px 0 color-mix(in srgb,var(--primary) 40%,transparent) !important
+}
+body.scheme-neo .brand.home-brand .logo .ui-icon{color:#fff}
+body.scheme-neo .brand.home-brand>span{
+  font-weight:900;font-size:16px;letter-spacing:-.04em;color:var(--text)
+}
+/* Orange accent on active controls in the Neo-Maximal scheme. */
+body.scheme-neo .btn.primary,
+body.scheme-neo .modebtn.active,
+body.scheme-neo .study-tab.active,
+body.scheme-neo .study-chip.active{
+  background:var(--primary) !important;
+  color:var(--on-primary) !important;
+  border-color:var(--text) !important
+}
+
+/* Remove leftover purple accents from base CSS in the Neo-Maximal scheme. */
+body.scheme-neo .bar i,
+body.scheme-neo .goalbar i,
+body.scheme-neo .setting.card::before,
+body.scheme-neo .planner-paste-card::before,
+body.scheme-neo .planner-list-card::before,
+body.scheme-neo #testResultsView .result-section::before,
+body.scheme-neo #testResultsView .result-hero::before,
+body.scheme-neo #testResultsView .result-insight::before{
+  background:linear-gradient(90deg,var(--primary),var(--primary2)) !important
+}
+body.scheme-neo .advice-mark{
+  background:var(--theme-tint) !important;color:var(--primary) !important
+}
+body.scheme-neo .modebtn.active{
+  background:var(--primary) !important;color:var(--on-primary) !important;
+  border-color:var(--primary) !important
+}
+body.scheme-neo .logo{
+  background:linear-gradient(135deg,var(--primary),var(--primary2)) !important
 }

@@ -1,0 +1,169 @@
+/* ===== Neo Minimalism + Glassmorphism scheme (applied app-wide) ===== */
+body.scheme-glass{
+  background-color:var(--bg) !important;
+  background-image:
+    radial-gradient(circle at 8% 12%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 38%),
+    radial-gradient(circle at 92% 18%, color-mix(in srgb, var(--primary2) 18%, transparent), transparent 36%),
+    radial-gradient(circle at 50% 95%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 45%) !important;
+  background-attachment:fixed !important
+}
+body.scheme-glass header{
+  background:color-mix(in srgb, var(--surface) 78%, transparent) !important;
+  backdrop-filter:blur(22px) saturate(170%);
+  -webkit-backdrop-filter:blur(22px) saturate(170%);
+  border-bottom:1px solid var(--line) !important;
+  box-shadow:var(--ux-shadow-sm) !important
+}
+
+/* Frosted surfaces everywhere */
+body.scheme-glass :is(.card,.panel,.metric,.setting,.goal,.planform,.home-hero,.hero-copy,.json-home,.home-continue-panel,.study-session-card,.study-group-head,.study-filters,.question,.right,.sidebar,.modalbox,.importbox,.fc-panel,.fc-deck,.fc-face,.fc-preview,.fc-review-card,.result-hero,.result-section,.result-face,.result-detail,.read-aloud-bar,#examProgressDrawer,.cbq-modal-card,.generated-cbq,.cbq-original,.toast,.plan-review-row,.resultrow,.planrow){
+  background:var(--surface) !important;
+  border:1px solid var(--line) !important;
+  border-radius:16px !important;
+  box-shadow:var(--shadow) !important;
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%)
+}
+body.scheme-glass :is(.card,.panel,.setting,.question,.home-hero,.json-home,.study-session-card,.modalbox,.fc-panel,.result-face):hover{
+  box-shadow:var(--ux-shadow-md) !important
+}
+/* Keep 3D flip cards animating; only frost their faces. */
+body.scheme-glass :is(.fc-flip-card,.result-flip-card){transform-style:preserve-3d}
+body.scheme-glass :is(.fc-face,.result-face){
+  background:color-mix(in srgb, var(--surface) 82%, transparent) !important;
+  border:1px solid var(--line) !important;
+  backdrop-filter:blur(20px) saturate(160%);
+  -webkit-backdrop-filter:blur(20px) saturate(160%)
+}
+
+/* Translucent controls */
+body.scheme-glass :is(.btn:not(.primary),.modebtn,.study-tab,.study-chip,.bookmark,.qbtn,.progress-q,.order-item,.option,.fc-rating,.ra-btn,.ra-chip,.ra-close){
+  background:color-mix(in srgb, var(--surface2) 80%, transparent) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:var(--ux-shadow-sm) !important;
+  backdrop-filter:blur(12px) saturate(150%);
+  -webkit-backdrop-filter:blur(12px) saturate(150%)
+}
+body.scheme-glass .btn.primary,
+body.scheme-glass .modebtn.active,
+body.scheme-glass .study-tab.active,
+body.scheme-glass .study-chip.active{
+  background:linear-gradient(135deg,var(--primary),var(--primary2)) !important;
+  color:var(--on-primary) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 45%,transparent) !important;
+  box-shadow:0 6px 20px color-mix(in srgb,var(--primary) 28%,transparent), inset 0 1px 0 rgba(255,255,255,.35) !important
+}
+body.scheme-glass :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background:color-mix(in srgb, var(--surface) 85%, transparent) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.04) !important;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)
+}
+body.scheme-glass .logo{
+  background:linear-gradient(135deg,var(--primary),var(--primary2)) !important;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 30%,transparent), inset 0 1px 0 rgba(255,255,255,.35) !important
+}
+body.scheme-glass .logo .ui-icon{color:#fff}
+body.scheme-glass .study-group{border-left:3px solid var(--subject-color,var(--primary))}
+body.scheme-glass .bar i,
+body.scheme-glass .goalbar i,
+body.scheme-glass .result-progress i{
+  background:linear-gradient(90deg,var(--primary),var(--primary2)) !important
+}
+body.scheme-glass #toast{
+  background:color-mix(in srgb, var(--surface) 88%, transparent) !important;
+  border:1px solid var(--line) !important;
+  box-shadow:var(--ux-shadow-md) !important;
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)
+}
+
+@media (prefers-reduced-motion:reduce){
+  body.scheme-glass :is(.card,.btn,.modebtn){transition:none}
+}
+
+/* Flashcards in Neo Minimal: tinted frosted glass instead of flat white. */
+body.scheme-glass #flashcardsView .fc-face{
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--primary) 10%,var(--surface)),
+    color-mix(in srgb,var(--primary2) 8%,var(--surface))) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line)) !important;
+  box-shadow:0 16px 44px color-mix(in srgb,var(--primary) 16%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.45) !important;
+  backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%)
+}
+body.scheme-glass #flashcardsView .fc-face-back{
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--primary2) 15%,var(--surface)),
+    color-mix(in srgb,var(--primary) 11%,var(--surface))) !important;
+  border-color:color-mix(in srgb,var(--primary2) 34%,var(--line)) !important
+}
+body.scheme-glass #flashcardsView .fc-card-label{
+  color:var(--primary);font-weight:800;letter-spacing:.04em
+}
+body.scheme-glass #flashcardsView :is(.fc-panel,.fc-deck,.fc-preview){
+  background:color-mix(in srgb,var(--surface) 88%,transparent) !important;
+  border-color:color-mix(in srgb,var(--primary) 16%,var(--line)) !important;
+  box-shadow:0 12px 36px color-mix(in srgb,var(--primary) 10%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.5) !important
+}
+
+/* Planner in Neo Minimal: frosted tinted panels instead of flat white. */
+body.scheme-glass #plannerView .planner-hero{
+  background:linear-gradient(120deg,
+    color-mix(in srgb,var(--primary) 14%,var(--surface)),
+    color-mix(in srgb,var(--primary2) 10%,var(--surface))) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 22%,var(--line)) !important;
+  border-radius:18px;
+  box-shadow:0 14px 38px color-mix(in srgb,var(--primary) 12%,transparent) !important;
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)
+}
+body.scheme-glass #plannerView :is(.planner-review-card,.planner-list-card,.planner-calendar-card,.planner-todo-card){
+  background:linear-gradient(150deg,
+    color-mix(in srgb,var(--primary) 9%,var(--surface)),
+    color-mix(in srgb,var(--primary2) 7%,var(--surface))) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 22%,var(--line)) !important;
+  box-shadow:0 14px 40px color-mix(in srgb,var(--primary) 13%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.4) !important;
+  backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)
+}
+body.scheme-glass #plannerView :is(.plan-review-row,.calendar-day.has-plan,.calendar-day.exam,.planner-todo-row){
+  background:color-mix(in srgb,var(--primary) 8%,var(--surface)) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 16%,var(--line)) !important
+}
+body.scheme-glass .planner-paste-card{
+  background:linear-gradient(150deg,
+    color-mix(in srgb,var(--primary) 12%,var(--surface)),
+    color-mix(in srgb,var(--primary2) 9%,var(--surface))) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 24%,var(--line)) !important;
+  box-shadow:0 16px 44px color-mix(in srgb,var(--primary) 18%,transparent) !important;
+  backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)
+}
+
+/* Answer stack & question palette in Neo Minimal: tinted frosted glass. */
+body.scheme-glass #examView .sidebar.answer-stack-panel,
+body.scheme-glass #examView #examProgressDrawer{
+  background:linear-gradient(155deg,
+    color-mix(in srgb,var(--primary) 10%,var(--surface)),
+    color-mix(in srgb,var(--primary2) 8%,var(--surface))) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 22%,var(--line)) !important;
+  box-shadow:0 14px 40px color-mix(in srgb,var(--primary) 13%,transparent),
+    inset 0 1px 0 rgba(255,255,255,.4) !important;
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%)
+}
+body.scheme-glass :is(.answer-stack-item,.answer-stack-count,.answer-stack-empty,
+  #examProgressDrawer .drawer-legend,#examProgressDrawer .progress-q,#examProgressDrawer .drawer-close){
+  background:color-mix(in srgb,var(--surface) 80%,transparent) !important;
+  border:1px solid color-mix(in srgb,var(--primary) 16%,var(--line)) !important;
+  box-shadow:var(--ux-shadow-sm) !important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+body.scheme-glass #examView .answer-stack-item.is-current,
+body.scheme-glass #examView #examProgressDrawer .progress-q.current{
+  background:linear-gradient(135deg,var(--primary),var(--primary2)) !important;
+  color:var(--on-primary) !important;
+  border-color:color-mix(in srgb,var(--primary) 45%,transparent) !important
+}
+body.scheme-glass #examView :is(.answer-stack-head,#examProgressDrawer .drawer-head,
+  #examProgressDrawer .question-palette-section-heading){
+  border-bottom-color:color-mix(in srgb,var(--primary) 18%,var(--line)) !important
+}

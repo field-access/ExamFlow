@@ -1,17 +1,17 @@
-#examView { --answer-green:#21764d; --answer-red:#b34242; }
-body.dark #examView { --answer-green:#79cda1; --answer-red:#ec9b94; }
+#examView { --answer-green:var(--good); --answer-red:var(--bad); }
+body.dark #examView { --answer-green:var(--good); --answer-red:var(--bad); }
 #examView #options .answer-verified-correct,
 #examView #options .answer-correct-reveal,
 #examView #options .match-correct .match-trigger {
   border-color:var(--answer-green)!important;
-  background:color-mix(in srgb,var(--answer-green) 6%,var(--surface))!important;
+  background:color-mix(in srgb,var(--good) 12%,var(--surface))!important;
   box-shadow:0 0 20px color-mix(in srgb,var(--answer-green) 18%,transparent),0 5px 16px color-mix(in srgb,var(--answer-green) 9%,transparent)!important;
   opacity:1;
 }
 #examView #options .answer-verified-wrong,
 #examView #options .match-wrong .match-trigger {
   border-color:var(--answer-red)!important;
-  background:color-mix(in srgb,var(--answer-red) 6%,var(--surface))!important;
+  background:color-mix(in srgb,var(--bad) 12%,var(--surface))!important;
   box-shadow:0 0 20px color-mix(in srgb,var(--answer-red) 18%,transparent),0 5px 16px color-mix(in srgb,var(--answer-red) 9%,transparent)!important;
   opacity:1;
 }

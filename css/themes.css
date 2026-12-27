@@ -42,11 +42,6 @@ body:not(.dark).scheme-ocean {
   --text: #000000; --muted: #64748b; --line: #bae6fd;
   --primary: #0284c7; --primary2: #38bdf8; --theme-tint: #e0f2fe;
 }
-body:not(.dark).scheme-forest {
-  --bg: #f0fdf4; --surface: #ffffff; --surface2: #dcfce7;
-  --text: #000000; --muted: #64748b; --line: #bbf7d0;
-  --primary: #059669; --primary2: #10b981; --theme-tint: #dcfce7;
-}
 body:not(.dark).scheme-sunset {
   --bg: #fffaf0; --surface: #ffffff; --surface2: #ffedd5;
   --text: #000000; --muted: #64748b; --line: #fed7aa;
@@ -60,7 +55,7 @@ body:not(.dark).scheme-cyber {
 body:not(.dark).scheme-neo {
   --bg: #fffdf5; --surface: #ffffff; --surface2: #f4f0e4;
   --text: #1f2937; --muted: #64748b; --line: #cfd6e4;
-  --primary: #4338ca; --primary2: #ea580c; --theme-tint: #eef2ff;
+  --primary: #c2410c; --primary2: #ea580c; --theme-tint: #fff7ed;
   --on-primary: #ffffff;
   --good: #059669; --warn: #d97706; --bad: #dc2626;
 }
@@ -71,11 +66,6 @@ body.dark.scheme-ocean {
   --bg: #0d2029; --surface: #0d2027; --surface2: #142b33;
   --text: #e4f4f6; --muted: #9bbbc1; --line: #31515b;
   --primary: #72c8d2; --primary2: #45a8ba;
-}
-body.dark.scheme-forest {
-  --bg: #142019; --surface: #142119; --surface2: #1c2d21;
-  --text: #edf5e9; --muted: #a9bda9; --line: #3d5742;
-  --primary: #91c89a; --primary2: #6aaa78;
 }
 body.dark.scheme-sunset {
   --bg: #251a19; --surface: #241a17; --surface2: #33231e;
@@ -91,10 +81,10 @@ body.dark.scheme-cyber {
   --primary: #a5b4fc; --primary2: #c084fc;
 }
 body.dark.scheme-neo {
-  --bg: #100e1c; --surface: #191629; --surface2: #262238;
-  --text: #f1eefc; --muted: #b7b3d1; --line: #3b3654;
-  --primary: #a5b4fc; --primary2: #fb923c; --theme-tint: #262238;
-  --on-primary: #0f172a;
+  --bg: #14100d; --surface: #1f1813; --surface2: #2c221b;
+  --text: #fff7ed; --muted: #c8b5a6; --line: #4a392e;
+  --primary: #ea580c; --primary2: #f97316; --accent3: #f97316; --theme-tint: #2c221b;
+  --on-primary: #1f130a;
   --good: #34d399; --warn: #fbbf24; --bad: #f87171;
 }
 
@@ -207,4 +197,25 @@ body.dark .ui-icon {
   border-radius: 12px;
   padding: 8px 12px;
   font-weight: 800;
+}
+
+body:not(.dark).scheme-glass {
+  --bg: #eef2fb; --surface: rgba(255, 255, 255, 0.62); --surface2: rgba(255, 255, 255, 0.45);
+  --text: #1e293b; --muted: #64748b; --line: rgba(255, 255, 255, 0.65);
+  --primary: #4f46e5; --primary2: #06b6d4; --theme-tint: rgba(99, 102, 241, 0.10);
+  --on-primary: #ffffff;
+  --good: #059669; --warn: #d97706; --bad: #dc2626;
+  --shadow: 0 8px 32px rgba(30, 41, 59, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --ux-shadow-sm: 0 4px 16px rgba(30, 41, 59, 0.07);
+  --ux-shadow-md: 0 14px 40px rgba(30, 41, 59, 0.12);
+}
+body.dark.scheme-glass {
+  --bg: #0b1020; --surface: rgba(24, 31, 52, 0.58); --surface2: rgba(38, 47, 74, 0.50);
+  --text: #f1f5f9; --muted: #a8b4cc; --line: rgba(255, 255, 255, 0.14);
+  --primary: #818cf8; --primary2: #38bdf8; --accent3: #7dd3fc; --theme-tint: rgba(129, 140, 248, 0.14);
+  --on-primary: #0b1020;
+  --good: #34d399; --warn: #fbbf24; --bad: #f87171;
+  --shadow: 0 10px 36px rgba(2, 6, 23, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --ux-shadow-sm: 0 4px 18px rgba(2, 6, 23, 0.35);
+  --ux-shadow-md: 0 16px 44px rgba(2, 6, 23, 0.5);
 }

@@ -28,9 +28,44 @@ const ReadAloud = (() => {
     } catch {}
   }
 
+  // Convert LaTeX/math notation to a few spoken words instead of raw escape codes.
+  function mathToWords(expr) {
+    return String(expr || "")
+      .replace(/\\(?:d|t)?frac\s*\{([^{}]+)\}\s*\{([^{}]+)\}/g, "$1 over $2")
+      .replace(/\\sqrt\s*\{([^{}]+)\}/g, "square root of $1")
+      .replace(/\\(?:left|right|text|mathrm|mathbf|displaystyle|limits|big|Big)/g, " ")
+      .replace(/\\times|\\cdot/g, " times ")
+      .replace(/\\div/g, " divided by ")
+      .replace(/\\leq|\\le/g, " less than or equal to ")
+      .replace(/\\geq|\\ge/g, " greater than or equal to ")
+      .replace(/\\neq|\\ne/g, " not equal to ")
+      .replace(/\\approx/g, " approximately ")
+      .replace(/\\infty/g, " infinity ")
+      .replace(/\\pm/g, " plus or minus ")
+      .replace(/\\to|\\rightarrow|\\Rightarrow/g, " gives ")
+      .replace(/\\sum/g, " sum ")
+      .replace(/\\int/g, " integral ")
+      .replace(/\\prod/g, " product ")
+      .replace(/\\(alpha|beta|gamma|delta|theta|lambda|pi|sigma|mu|omega|phi|psi)/gi, "$1")
+      .replace(/\\begin\{[^}]+\}|\\end\{[^}]+\}/g, " ")
+      .replace(/\\([A-Za-z]+)/g, "$1")
+      .replace(/[{}[\]\\$]/g, " ")
+      .replace(/\^/g, " to the power of ")
+      .replace(/_/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  function cleanMath(raw) {
+    return String(raw ?? "")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+)\$/g,
+        (_, a, b, c, d) => ` ${mathToWords(a || b || c || d || "")} `)
+      .replace(/\\\[|\\\]|\\\(|\\\)|\$\$/g, " ")
+      .replace(/\\([A-Za-z]+)/g, "$1")
+      .replace(/[{}[\]\\]/g, " ");
+  }
   function plainText(raw) {
     const el = document.createElement("div");
-    const source = String(raw ?? "");
+    const source = cleanMath(raw);
     el.innerHTML = typeof quizMarkdownHtml === "function" ? quizMarkdownHtml(source) : esc(source);
     el.querySelectorAll("script,style,.katex").forEach(node => node.remove());
     return el.textContent.replace(/\s+/g, " ").trim();
@@ -38,24 +73,35 @@ const ReadAloud = (() => {
 
   function segments() {
     if (document.getElementById("flashcardsView")?.classList.contains("active")) {
-      const front = plainText(document.getElementById("fcFront")?.textContent || "");
       const backEl = document.getElementById("fcBack");
       const revealed = backEl?.closest(".fc-face")?.getAttribute("aria-hidden") === "false";
-      const out = [{ text: front, option: -1 }];
-      if (revealed && backEl) out.push({ text: `Answer. ${plainText(backEl.textContent || "")}`, option: -1 });
-      return out.filter(segment => segment.text.length);
+      // Flipped card → read the answer; unflipped → read the question/front.
+      const text = revealed
+        ? plainText(backEl?.textContent || "")
+        : plainText(document.getElementById("fcFront")?.textContent || "");
+      return text ? [{ text, option: -1 }] : [];
     }
     const q = typeof questions !== "undefined" ? questions[current] : null;
     if (!q) return [];
+    // Once the answer is revealed (Practice), read the explanation first.
+    if (typeof mode !== "undefined" && mode === "practice" && typeof checkedQuestions !== "undefined" && checkedQuestions.has(current)) {
+      const explanation = plainText([q.explanation, q.note].filter(Boolean).join("\n"));
+      return explanation ? [{ text: explanation, option: -1 }] : [];
+    }
     const out = [{ text: plainText(q.text || q.question || ""), option: -1 }];
-    if (Array.isArray(q.options) && q.options.length && !["match", "drag_drop", "ordering", "fill_blank"].includes(q.type)) {
+    // Never reveal correct answers for fill-in-the-blank or ordering questions.
+    if (q.type === "fill_blank") return out.filter(segment => segment.text.length);
+    if (q.type === "ordering") {
+      document.querySelectorAll("#options .order-item .order-content").forEach((el, i) => {
+        const text = plainText(el.textContent || "");
+        if (text) out.push({ text: `Step ${i + 1}. ${text}`, option: i });
+      });
+      return out.filter(segment => segment.text.length);
+    }
+    if (Array.isArray(q.options) && q.options.length && !["match", "drag_drop"].includes(q.type)) {
       q.options.forEach((opt, i) => out.push({ text: `Option ${String.fromCharCode(65 + i)}. ${plainText(opt).replace(/^[A-Da-d][.)]\s+/, "")}`, option: i }));
     } else if (Array.isArray(q.pairs)) {
       q.pairs.forEach((pair, i) => out.push({ text: `${plainText(pair.left)} matches ${plainText(pair.right)}`, option: i }));
-    } else if (q.type === "ordering" && Array.isArray(q.answer)) {
-      out.push({ text: "Correct order: " + q.answer.map((v, i) => `${i + 1}. ${plainText(v)}`).join(", "), option: -1 });
-    } else if (Array.isArray(q.acceptedAnswers)) {
-      out.push({ text: "Accepted answers: " + q.acceptedAnswers.map(plainText).join(" or "), option: -1 });
     }
     return out.filter(segment => segment.text.length);
   }
@@ -110,6 +156,26 @@ const ReadAloud = (() => {
     else if (previous && voices.some(v => v.voiceURI === previous)) select.value = previous;
     else if (voices.length) select.value = voices[0].voiceURI;
     if (!select.value && voices.length) updateControls();
+    const settingSelect = document.getElementById("defaultReadAloudVoice");
+    if (settingSelect) {
+      settingSelect.innerHTML = voices.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join("");
+      if (select.value) settingSelect.value = select.value;
+    }
+  }
+  function syncSettingsVoice() {
+    const settingSelect = document.getElementById("defaultReadAloudVoice");
+    const barSelect = document.getElementById("raVoice");
+    if (settingSelect && barSelect?.value) settingSelect.value = barSelect.value;
+    if (barSelect && settingSelect?.value) barSelect.value = settingSelect.value;
+  }
+  function preview() {
+    if (!supported()) { toast("Reading aloud is not available in this browser."); return; }
+    speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance("ExamFlow read-aloud voice preview.");
+    utterance.rate = rate();
+    const voice = chosenVoice();
+    if (voice) utterance.voice = voice;
+    speechSynthesis.speak(utterance);
   }
 
   function finish() {
@@ -149,6 +215,7 @@ const ReadAloud = (() => {
     loadVoices();
     token += 1;
     active = true; paused = false;
+    lastContext = contextKey();
     showBar();
     updateControls();
     speakSegment(0, token);
@@ -190,8 +257,19 @@ const ReadAloud = (() => {
     s.readAloudVoice = uri;
     savePrefs();
   }
+  function contextKey() {
+    if (document.getElementById("flashcardsView")?.classList.contains("active")) {
+      return `fc:${document.getElementById("fcFront")?.textContent || ""}:${document.getElementById("fcBackPanel")?.getAttribute("aria-hidden") || ""}`;
+    }
+    const revealed = typeof mode !== "undefined" && mode === "practice" && typeof checkedQuestions !== "undefined" && checkedQuestions.has(current);
+    return `q:${current}:${revealed ? "explanation" : "question"}`;
+  }
+  let lastContext = "";
   function onQuestionChange() {
-    if (active) stop();
+    const key = contextKey();
+    if (key === lastContext) return;
+    lastContext = key;
+    if (active) start();
   }
   function init() {
     if (!supported()) return;
@@ -201,6 +279,6 @@ const ReadAloud = (() => {
     window.addEventListener("resize", syncToastLift);
   }
 
-  return { supported, init, start, stop, toggle, pause, resume, cycleSpeed, setVoice, onQuestionChange, loadVoices, syncToastLift };
+  return { supported, init, start, stop, toggle, pause, resume, cycleSpeed, setVoice, onQuestionChange, loadVoices, syncSettingsVoice, preview, syncToastLift };
 })();
 window.ReadAloud = ReadAloud;

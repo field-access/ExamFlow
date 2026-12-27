@@ -638,3 +638,53 @@ body.scheme-neo #toast.answer-toast[data-result="wrong"]{
 .quiz-rich-text blockquote p{margin:0}
 .quiz-rich-text blockquote p+p{margin-top:.45em}
 .quiz-rich-text blockquote>blockquote{margin-top:.45em}
+
+/* Neo-Maximal: no extra ink borders on panels or icon marks. */
+body.scheme-neo #answerStackPanel,
+body.scheme-neo #examView #examProgressDrawer,
+body.scheme-neo .read-aloud-bar{
+  border:1px solid var(--line) !important;
+  box-shadow:5px 5px 0 color-mix(in srgb,var(--primary) 24%,transparent) !important
+}
+body.scheme-neo .answer-stack-item,
+body.scheme-neo .answer-stack-count,
+body.scheme-neo #examProgressDrawer .progress-q,
+body.scheme-neo #examProgressDrawer .drawer-close,
+body.scheme-neo #examProgressDrawer .drawer-legend{
+  border-color:var(--line) !important
+}
+
+/* Correct/incorrect option highlights match the notification toast colors. */
+#examView #options .option.correct,
+#examView #options .option.answer-verified-correct,
+#examView #options .option.answer-correct-reveal,
+#examView #options .order-item.answer-verified-correct,
+#examView #options .match-row.match-correct .match-trigger,
+#examView #options .kanban-slot.match-correct .kanban-drop,
+#examView #options .match-row.match-correct .match-select{
+  border-color:var(--good) !important;
+  background:color-mix(in srgb,var(--good) 12%,var(--surface)) !important;
+  color:var(--good) !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--good) 30%,transparent) !important
+}
+#examView #options .option.wrong,
+#examView #options .option.answer-verified-wrong,
+#examView #options .order-item.answer-verified-wrong,
+#examView #options .match-row.match-wrong .match-trigger,
+#examView #options .match-row.match-wrong .match-select{
+  border-color:var(--bad) !important;
+  background:color-mix(in srgb,var(--bad) 12%,var(--surface)) !important;
+  color:var(--bad) !important;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--bad) 30%,transparent) !important
+}
+#examView #options .option.correct .letter,
+#examView #options .option.answer-verified-correct .letter,
+#examView #options .option.answer-correct-reveal .letter{
+  background:var(--good) !important;color:#fff !important;border-color:var(--good) !important
+}
+#examView #options .option.wrong .letter,
+#examView #options .option.answer-verified-wrong .letter{
+  background:var(--bad) !important;color:#fff !important;border-color:var(--bad) !important
+}
+#examView .answer-verified-correct .answer-state-badge{color:var(--good) !important}
+#examView .answer-verified-wrong .answer-state-badge{color:var(--bad) !important}

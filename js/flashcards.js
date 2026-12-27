@@ -132,7 +132,6 @@
     if (save({ ...state, session })) { undo = null; editor = false; $('fcNotice').hidden = true; render(); $('fcStudyTitle').setAttribute('tabindex', '-1'); $('fcStudyTitle').focus(); }
   }
   function renderStudy(animateFlip = false) {
-    if (window.ReadAloud) window.ReadAloud.onQuestionChange();
     const s = state.session, deck = state.decks.find(d => d.id === s.deckId);
     if (!deck) { save({ ...state, session: null }); render(); return; }
     $('fcStudyTitle').textContent = deck.name;
@@ -157,6 +156,7 @@
     rich('fcFront', card.front);
     rich('fcBack', card.back);
     if (animateFlip) { const flip = $('fcStudyBody').querySelector('.fc-flip-card'); requestAnimationFrame(() => requestAnimationFrame(() => flip.classList.toggle('is-flipped', s.revealed))); }
+    if (window.ReadAloud) window.ReadAloud.onQuestionChange();
   }
   function reveal() {
     if (!state.session || editor || state.session.cursor >= state.session.queue.length) return;
@@ -308,7 +308,7 @@
   function handleKey(e) {
     if ($('fcPromptCopyDialog')?.open) return true;
     if (!$('flashcardsView').classList.contains('active') || e.defaultPrevented) return false;
-    const key = e.key, lower = key.toLowerCase(), typing = e.target.closest('input, textarea, select, [contenteditable=true]');
+    const key = e.key, lower = key.toLowerCase(), typing = e.target instanceof Element ? e.target.closest('input, textarea, select, [contenteditable=true]') : null;
     const invoke = action => { $('flashcardsView').querySelector('[data-fc="' + action + '"]')?.click(); };
     const consume = action => { e.preventDefault(); action(); return true; };
     if ($('fcKeyDialog').open) return key === 'Escape' ? consume(() => $('fcKeyDialog').close()) : true;

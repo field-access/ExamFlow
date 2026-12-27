@@ -31,7 +31,7 @@ header{background:color-mix(in srgb,var(--bg) 88%,transparent)!important}
 .session-delete:hover{background:color-mix(in srgb,var(--bad) 12%,var(--surface))!important}
 .qbtn.answered,.progress-q.answered{
   background:color-mix(in srgb,var(--good) 14%,var(--surface))!important;
-  border-color:color-mix(in srgb,var(--good) 35%,var(--line))!important;
+  border-color:var(--good)!important;
   color:var(--good)!important
 }
 .qbtn.review{
@@ -55,7 +55,7 @@ header{background:color-mix(in srgb,var(--bg) 88%,transparent)!important}
 }
 .cbq-option.wrong,.match-row.match-wrong .match-select,.match-wrong .match-trigger{
   background:color-mix(in srgb,var(--bad) 10%,var(--surface))!important;
-  border-color:color-mix(in srgb,var(--bad) 32%,var(--line))!important
+  border-color:var(--bad)!important
 }
 .cbq-feedback.good{color:var(--good)!important}
 .cbq-feedback.bad{color:var(--bad)!important}
@@ -93,11 +93,6 @@ body.dark.scheme-ocean{
   --accent3:#7aa7ff;
   --control-info:#6fc3e8; --control-study:#b39ae8; --control-plan:#6bd6ad;
   --control-warm:#f3c277; --control-danger:#f28b8b;
-}
-body.dark.scheme-forest{
-  --accent3:#d8c46b;
-  --control-info:#86b8d8; --control-study:#c9a3d9; --control-plan:#7fd6a6;
-  --control-warm:#e9b977; --control-danger:#e88f86;
 }
 body.dark.scheme-sunset{
   --accent3:#ffcf70;

@@ -295,10 +295,10 @@ async function requestPersistentStorage(){
 /* EXAMFLOW_PERSISTENT_BACKUP_END */
 
 function loadSettings(){
- const s=Object.assign({theme:"light",defaultMode:"exam",fontFamily:"DM Sans",questionTextSize:"standard",colorScheme:"classic",soundEnabled:true,examCardWidth:"balanced",instantFeedback:false,defaultDuration:5},get(K.settings,{}));
+ const s=Object.assign({theme:"light",defaultMode:"exam",fontFamily:"DM Sans",questionTextSize:"standard",colorScheme:"classic",soundEnabled:true,examCardWidth:"balanced",instantFeedback:false,defaultDuration:5,readAloudVoice:"",readAloudRate:1},get(K.settings,{}));
  delete s.defaultMarks;
  delete s.defaultNegative;
- if(!["classic","ocean","forest","sunset","cyber","neo"].includes(s.colorScheme))s.colorScheme="classic";
+ if(!["classic","ocean","sunset","cyber","neo","glass"].includes(s.colorScheme))s.colorScheme="classic";
  if(s.fontFamily==="IBM Plex Mono")s.fontFamily="DM Sans";
  if(!["small","standard","large","extra-large"].includes(s.questionTextSize))s.questionTextSize="standard";
  s.defaultDuration=QuizTimer.defaultMinutes(s.defaultDuration);
@@ -326,7 +326,7 @@ function applySettings(){
  document.body.classList.remove(...textSizes.map(x=>`question-text-${x}`));
  document.body.classList.add(`question-text-${textSize}`);
  const textSizeSelect=document.getElementById("questionTextSizeSelect");if(textSizeSelect)textSizeSelect.value=textSize;
- const schemes=["classic","ocean","forest","sunset","cyber","neo"];
+ const schemes=["classic","ocean","sunset","cyber","neo","glass"];
  document.body.classList.remove(...schemes.map(x=>`scheme-${x}`));
  const scheme=schemes.includes(settings.colorScheme)?settings.colorScheme:"classic";
  settings.colorScheme=scheme;
@@ -361,10 +361,26 @@ function applySettings(){
  if(settings.fontFamily==="JetBrains Mono") fstr = "'JetBrains Mono', Consolas, monospace";
  if(settings.fontFamily==="Fira Code") fstr = "'Fira Code', Consolas, monospace";
  document.body.style.setProperty('--exam-font', fstr);
+ if(typeof ReadAloud!=="undefined")ReadAloud.loadVoices();
+ const voiceSelect=document.getElementById("defaultReadAloudVoice");
+ if(voiceSelect){
+   if(settings.readAloudVoice&&[...voiceSelect.options].some(o=>o.value===settings.readAloudVoice))voiceSelect.value=settings.readAloudVoice;
+   else if(voiceSelect.options.length)voiceSelect.value=voiceSelect.options[0].value;
+   if(typeof ReadAloud!=="undefined")ReadAloud.syncSettingsVoice();
+ }
  updateModeUI()
 }
+function setDefaultReadAloudVoice(uri){
+ settings.readAloudVoice=uri;
+ try{put(K.settings,settings)}catch{}
+ const barVoice=document.getElementById("raVoice");if(barVoice&&[...barVoice.options].some(o=>o.value===uri))barVoice.value=uri;
+ toast("Default read-aloud voice updated");
+}
+function testReadAloudVoice(){
+ if(typeof ReadAloud!=="undefined")ReadAloud.preview();
+}
 function setTheme(x){settings.theme=x;put(K.settings,settings);applySettings()}
-function setColorScheme(value){if(!["classic","ocean","forest","sunset","cyber","neo"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
+function setColorScheme(value){if(!["classic","ocean","sunset","cyber","neo","glass"].includes(value))return;settings.colorScheme=value;put(K.settings,settings);applySettings()}
 function setSoundEnabled(enabled){settings.soundEnabled=!!enabled;put(K.settings,settings);applySettings();toast(enabled?"Interface sounds on":"Interface sounds muted")}
 function setDefaultMode(x){settings.defaultMode=x;put(K.settings,settings);setMode(x)}
 function updateTheme(){document.getElementById("lightBtn").classList.toggle("active",settings.theme==="light");document.getElementById("darkBtn").classList.toggle("active",settings.theme==="dark")}
